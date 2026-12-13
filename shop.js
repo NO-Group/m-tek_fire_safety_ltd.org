@@ -26,9 +26,9 @@ document.addEventListener("DOMContentLoaded", () => {
         3) shop.js will use `product.image` verbatim (encoded). If `image`
            is empty/null, the keyword fallback below keeps a sensible
            placeholder so nothing breaks.
-        NOTE: Fire Estinguisher Hanged.jpg on disk is currently a 2-byte
-        placeholder (broken). Extinguishers therefore fall back to
-        DCP_50kg_Fire_Extinguisher.jpg until the real photo is replaced.
+        Keep explicit product image paths pointed at valid files in
+        assets/products/. Missing or empty paths use the keyword/category
+        fallbacks below.
   --------------------------------------------------------------- */
   // Use encodeURI so filenames with spaces / parentheses work in the browser.
   const IMG = (file) => encodeURI("assets/products/" + file);
