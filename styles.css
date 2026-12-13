@@ -3,6 +3,9 @@
    Fonts: Sora (display) + Poppins (body) — loaded in each page's <head>
    ========================================================================== */
 
+/* Keep staged shop entry points out of sight and keyboard navigation until launch. */
+[hidden] { display: none !important; }
+
 :root {
   /* Brand palette */
   --brand-700: #a50f1e;

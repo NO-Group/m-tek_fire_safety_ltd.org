@@ -1,9 +1,8 @@
+# Local tooling and generated dependency files
 image-search/
 node_modules/
-preview/.data/
-backend/data/
 
-# Secrets — never commit
+# Local secrets and credentials — never commit
 .env
 .env.*
 !.env.example

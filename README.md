@@ -1,62 +1,44 @@
-# M-Tek Fire & Safety Ltd — Official Website
+# M-Tek Fire & Safety Ltd — Website
 
-Multi-page static website for **M-Tek Fire & Safety Ltd** (Kaduna, Nigeria) — certified fire safety,
-security and solar equipment supplier since 2012 (RC: 1082534).
+Multi-page static website for M-Tek Fire & Safety Ltd, a fire safety, security, and solar equipment supplier based in Kaduna, Nigeria.
 
 ## Pages
 
-| Page           | File            | Purpose                                              |
-| -------------- | --------------- | ---------------------------------------------------- |
-| Home           | `index.html`    | Hero, about preview, categories, services, gallery, testimonials |
-| About          | `about.html`    | Company story, mission/vision/values, timeline, stats |
-| Products       | `products.html` | Category overview with deep links into the shop      |
-| Services       | `services.html` | Full service lines, process steps, industries served |
-| Gallery        | `gallery.html`  | Filterable photo gallery with lightbox               |
-| Shop           | `shop.html`     | Product catalogue, cart, quick-view modal, checkout  |
-| Contact        | `contact.html`  | Offices, form (WhatsApp/email), map, FAQ             |
-| Terms          | `terms.html`    | Terms & Conditions of Use and Sale (legal framework) |
-| Privacy        | `privacy.html`  | Privacy Policy & Cookie / Local Storage Statement    |
+- `index.html` — home
+- `about.html` — company story and values
+- `products.html` — product categories
+- `services.html` — services and industries
+- `gallery.html` — filterable photo gallery
+- `shop.html` — searchable catalogue, cart, and checkout
+- `contact.html` — contact form, offices, and FAQ
+- `terms.html` and `privacy.html` — legal information
 
-## Tech
+## Stack
 
-- Plain HTML + CSS + vanilla JS — no build step, no dependencies.
-- `styles.css` — full design system (Sora + Poppins fonts, brand tokens).
-- `script.js` — shared behaviour (mobile nav, reveal animations, counters, lightbox, FAQ).
-- `products.js` — **product catalogue data** (edit this file to update prices/products; the
-  shop and pages pick it up automatically). Prices are indicative Naira values.
-- `shop.js` — shop & cart logic (filters, search, sort, quick-view, WhatsApp/email checkout).
+Plain HTML, CSS, and vanilla JavaScript; no build step or runtime dependencies.
 
-## Assets
+- `styles.css` — shared design system and responsive layout
+- `script.js` — shared navigation and page interactions
+- `products.js` — shop product catalogue
+- `shop.js` — catalogue, filtering, cart, and checkout behaviour
+- `assets/img/` — site photography, logo variants, and favicons
+- `assets/img/company/` — M-Tek-provided company, staff, training, and branded-equipment photos
+- `assets/products/` — shop product photography
 
-- `logo.png` — original full-size logo (kept as master).
-- `assets/img/logo-256.png` — optimised logo used in the header/footer (74 KB).
-- `assets/img/favicon-32.png` / `favicon-64.png` — site favicons.
-- `assets/img/` — hero & section photography.
-- `assets/products/` — real product photos, auto-matched to catalogue items by `shop.js`.
+Product category CSV files in `assets/` are retained as catalogue source material. Update the live shop catalogue in `products.js`.
 
-## Updating the product catalogue
+## Shop availability
 
-1. Open `products.js`.
-2. Each product has: `id`, `name`, `category`, `price` (₦), `description`, `featured`.
-   - Set `price: 0` (or omit) for “Price on request”.
-   - `featured: true` shows the item in the Shop “Top Picks” carousel.
-3. Product photos live in `assets/products/`. `shop.js` maps product names to the closest
-   real photo automatically; add new photos to that folder and tweak the `imageRules` list
-   in `shop.js` if you want a specific match.
+The shop implementation (`shop.html` and `shop.js`) is preserved but currently hidden from site visitors. Shop links remain in the HTML with the `hidden` attribute; when the business is ready to launch the shop, remove that attribute from the desired navigation and call-to-action links.
 
-## Deploying
+## Local preview
 
-This is a static site — upload the whole folder to any static host (GitHub Pages, Netlify,
-Vercel, cPanel) or keep using the existing GitHub Pages workflow.
+Serve the repository root with any static HTTP server, then open `index.html` at that server's URL. For example:
 
-## Inventory & Business App (in development)
+```sh
+python3 -m http.server 8000
+```
 
-See [`docs/SPEC.md`](docs/SPEC.md) for the agreed spec of the **M-Tek Inventory app** —
-one Flutter codebase in [`app/`](app/) targeting Android, Windows and a PWA served at
-`/app`. Backend: Supabase + MongoDB (`backend/`, credentials in gitignored `.env`).
-`seed/` holds the owner-editable product import file. `preview/` is a runnable
-design preview of the app's 9 screens (M1), including login and the digital
-**Signature Passcode** flow. Target PWA URL:
-`https://mtekfiresafetyltd.github.io/m-tek_fire_safety_ltd.org/` (company
-GitHub Pages — the app opens at the bare URL, website under `/site/`;
-activation steps in `docs/SPEC.md` §11).
+## Deployment
+
+The site is static and can be deployed by publishing the repository root with GitHub Pages or another static host. Preserve the root paths used by the page links and assets when deploying.
