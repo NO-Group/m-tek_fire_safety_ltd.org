@@ -1353,6 +1353,8 @@ input, select, textarea { font-family: inherit; font-size: 0.95rem; }
    -------------------------------------------------------------------------- */
 .testimonial-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.6rem; }
 .testimonial-card {
+  display: flex;
+  flex-direction: column;
   background: #fff;
   border: 1px solid var(--gray-200);
   border-radius: var(--radius-lg);
@@ -1362,8 +1364,15 @@ input, select, textarea { font-family: inherit; font-size: 0.95rem; }
 }
 .testimonial-card:hover { transform: translateY(-5px); box-shadow: var(--shadow-md); }
 .stars { color: var(--gold-500); font-size: 0.95rem; letter-spacing: 0.15em; margin-bottom: 0.8rem; }
-.testimonial-text { font-size: 0.94rem; color: var(--gray-600); font-style: italic; margin-bottom: 1.3rem; }
-.testimonial-author { display: flex; align-items: center; gap: 0.8rem; }
+.testimonial-text { font-size: 0.94rem; color: var(--gray-600); font-style: italic; margin: 0 0 1.3rem; }
+.testimonial-author { display: flex; align-items: center; gap: 0.8rem; margin-top: auto; }
+.review-source { display: inline-block; margin-top: 0.9rem; color: var(--brand-700); font-size: 0.84rem; font-weight: 700; }
+.review-source:hover { color: var(--brand-500); }
+.review-rating { display: flex; align-items: baseline; gap: 0.4rem; margin: 0.2rem 0 0; }
+.review-rating strong { color: var(--ink); font-family: var(--font-display); font-size: 3.2rem; line-height: 1.05; }
+.review-rating span { color: var(--text-muted); font-weight: 600; }
+.review-google-note { color: var(--text-muted); font-size: 0.82rem; margin: 0.3rem 0 1.2rem; }
+.review-rating-card .btn { align-self: flex-start; margin-top: auto; }
 .testimonial-avatar {
   width: 46px;
   height: 46px;
