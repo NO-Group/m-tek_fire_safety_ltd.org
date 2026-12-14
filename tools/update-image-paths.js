@@ -109,15 +109,6 @@ function main() {
     console.log('Example: if you upload "DCP 6kg Bajik I.jpg", --apply will set F016/F036 image to that file where the name matches exactly.');
   }
 
-  // Check for broken placeholder
-  const broken = path.join(PRODUCTS_DIR, 'Fire Estinguisher Hanged.jpg');
-  if (fs.existsSync(broken)) {
-    const sz = fs.statSync(broken).size;
-    if (sz < 100) {
-      console.log(`\n⚠️  Warning: "Fire Estinguisher Hanged.jpg" is only ${sz} bytes (broken). The shop now avoids it, but you should replace it with a real photo.`);
-    }
-  }
-
   // Check imagePaths that don't exist
   const missing = products.filter(p => {
     const rel = p.image.replace(/^assets\/products\//, '');

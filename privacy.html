@@ -31,11 +31,11 @@
         <a href="products.html" class="nav-link">Products</a>
         <a href="services.html" class="nav-link">Services</a>
         <a href="gallery.html" class="nav-link">Gallery</a>
-        <a href="shop.html" class="nav-link">Shop</a>
+        <a href="shop.html" class="nav-link" hidden aria-hidden="true" tabindex="-1">Shop</a>
         <a href="contact.html" class="nav-link">Contact</a>
       </nav>
       <div class="header-actions">
-        <a href="shop.html" class="btn btn-primary btn-sm header-shop-btn">Shop Online</a>
+        <a href="shop.html" class="btn btn-primary btn-sm header-shop-btn" hidden aria-hidden="true" tabindex="-1">Shop Online</a>
         <button class="menu-toggle" aria-label="Open navigation"><span></span><span></span><span></span></button>
       </div>
     </div>
@@ -50,7 +50,7 @@
       <a href="products.html" class="nav-link">Products</a>
       <a href="services.html" class="nav-link">Services</a>
       <a href="gallery.html" class="nav-link">Gallery</a>
-      <a href="shop.html" class="nav-link">Shop Online</a>
+      <a href="shop.html" class="nav-link" hidden aria-hidden="true" tabindex="-1">Shop Online</a>
       <a href="contact.html" class="nav-link">Contact</a>
       <a href="terms.html" class="nav-link">Terms &amp; Conditions</a>
       <a href="privacy.html" class="nav-link active">Privacy Policy</a>
@@ -243,7 +243,7 @@
               </p>
               <ul>
                 <li><strong>How It Works:</strong> When you click "Add to Cart" on any fire extinguisher, CCTV kit, or solar inverter, `shop.js` executes the browser command <code>localStorage.setItem("mtekCart", JSON.stringify(cart))</code>. When you reload the page or navigate to another section of our website, the script executes <code>localStorage.getItem("mtekCart")</code> to reload your selected items.</li>
-                <li><strong>Why It Is Strictly Necessary:</strong> Storing the `"mtekCart"` object locally in your web browser allows you to browse our 700+ product catalogue without losing your cart selections, without requiring you to register a user account, and without sending your browsing habits to a remote database server.</li>
+                <li><strong>Why It Is Strictly Necessary:</strong> Storing the `"mtekCart"` object locally in your web browser allows you to browse our 358-product catalogue without losing your cart selections, without requiring you to register a user account, and without sending your browsing habits to a remote database server.</li>
                 <li><strong>Duration &amp; User Control:</strong> Data stored in the `"mtekCart"` key remains on your device solely for your convenience until:
                   <ol>
                     <li>You click the <strong>"Clear Cart"</strong> button in the shopping modal;</li>
@@ -573,7 +573,7 @@
           <li><a href="products.html">Products</a></li>
           <li><a href="services.html">Services</a></li>
           <li><a href="gallery.html">Gallery</a></li>
-          <li><a href="shop.html">Shop Online</a></li>
+          <li hidden><a href="shop.html" hidden aria-hidden="true" tabindex="-1">Shop Online</a></li>
           <li><a href="contact.html">Contact</a></li>
           <li><a href="terms.html">Terms &amp; Conditions</a></li>
           <li><a href="privacy.html">Privacy Policy</a></li>
@@ -587,7 +587,7 @@
           <li><a href="services.html">Refilling &amp; Maintenance</a></li>
           <li><a href="services.html">Fire Safety Training</a></li>
           <li><a href="services.html">Consultancy &amp; Risk Assessment</a></li>
-          <li><a href="shop.html">Shop Fire Equipment</a></li>
+          <li hidden><a href="shop.html" hidden aria-hidden="true" tabindex="-1">Shop Fire Equipment</a></li>
         </ul>
       </div>
       <div>
@@ -604,7 +604,7 @@
       </div>
     </div>
 
-    <p class="footer-copy">© 2012–<span data-year>2026</span> M-Tek Fire &amp; Safety Ltd. RC: 1082534. All rights reserved. · <a href="terms.html">Terms &amp; Conditions</a> · <a href="privacy.html">Privacy Policy</a> · <a href="sitemap.xml">Sitemap</a></p>
+    <p class="footer-copy">© 2012–<span data-year>2026</span> M-Tek Fire &amp; Safety Ltd. RC: 1082534. All rights reserved. · <a href="terms.html">Terms &amp; Conditions</a> · <a href="privacy.html">Privacy Policy</a> · <a href="sitemap.xml">Sitemap</a> · <a href="https://no-group.org/">N.O Group</a></p>
   </footer>
 
   <!-- Floating buttons -->

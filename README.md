@@ -1,62 +1,71 @@
-# M-Tek Fire & Safety Ltd — Official Website
+# M-Tek Fire & Safety Ltd Website
 
-Multi-page static website for **M-Tek Fire & Safety Ltd** (Kaduna, Nigeria) — certified fire safety,
-security and solar equipment supplier since 2012 (RC: 1082534).
+The public website for M-Tek Fire & Safety Ltd, a fire-safety, security, and solar-equipment supplier based in Kaduna, Nigeria (RC 1082534). It is a multi-page static site built with HTML, CSS, and vanilla JavaScript.
 
-## Pages
+## Website pages
 
-| Page           | File            | Purpose                                              |
-| -------------- | --------------- | ---------------------------------------------------- |
-| Home           | `index.html`    | Hero, about preview, categories, services, gallery, testimonials |
-| About          | `about.html`    | Company story, mission/vision/values, timeline, stats |
-| Products       | `products.html` | Category overview with deep links into the shop      |
-| Services       | `services.html` | Full service lines, process steps, industries served |
-| Gallery        | `gallery.html`  | Filterable photo gallery with lightbox               |
-| Shop           | `shop.html`     | Product catalogue, cart, quick-view modal, checkout  |
-| Contact        | `contact.html`  | Offices, form (WhatsApp/email), map, FAQ             |
-| Terms          | `terms.html`    | Terms & Conditions of Use and Sale (legal framework) |
-| Privacy        | `privacy.html`  | Privacy Policy & Cookie / Local Storage Statement    |
+| Page | File | Purpose |
+| --- | --- | --- |
+| Home | `index.html` | Company overview, services, product categories, company photos, and Google reviews |
+| About | `about.html` | Company history, values, milestones, and current catalogue statistics |
+| Products | `products.html` | Product categories and enquiry links |
+| Services | `services.html` | Service descriptions and industries served |
+| Gallery | `gallery.html` | Product and M-Tek company-photo gallery |
+| Contact | `contact.html` | Contact details, enquiry form, offices, and FAQ |
+| Terms | `terms.html` | Website and sales terms |
+| Privacy | `privacy.html` | Privacy and data-handling information |
+| Shop | `shop.html` | Product catalogue, cart, and checkout implementation |
 
-## Tech
+## Current catalogue
 
-- Plain HTML + CSS + vanilla JS — no build step, no dependencies.
-- `styles.css` — full design system (Sora + Poppins fonts, brand tokens).
-- `script.js` — shared behaviour (mobile nav, reveal animations, counters, lightbox, FAQ).
-- `products.js` — **product catalogue data** (edit this file to update prices/products; the
-  shop and pages pick it up automatically). Prices are indicative Naira values.
-- `shop.js` — shop & cart logic (filters, search, sort, quick-view, WhatsApp/email checkout).
+`products.js` is the website's active product-data source. It contains **358 products** across five categories:
 
-## Assets
+| Category | Products |
+| --- | ---: |
+| Fire | 145 |
+| Safety | 64 |
+| Security | 11 |
+| Solar | 26 |
+| Home Automation, Alarm & Surveillance | 112 |
+| **Total** | **358** |
 
-- `logo.png` — original full-size logo (kept as master).
-- `assets/img/logo-256.png` — optimised logo used in the header/footer (74 KB).
-- `assets/img/favicon-32.png` / `favicon-64.png` — site favicons.
-- `assets/img/` — hero & section photography.
-- `assets/products/` — real product photos, auto-matched to catalogue items by `shop.js`.
+The four CSV files in `assets/` are retained as source/reference material; the site does not load them at runtime. Update the live catalogue in `products.js`.
 
-## Updating the product catalogue
+## Shop status
 
-1. Open `products.js`.
-2. Each product has: `id`, `name`, `category`, `price` (₦), `description`, `featured`.
-   - Set `price: 0` (or omit) for “Price on request”.
-   - `featured: true` shows the item in the Shop “Top Picks” carousel.
-3. Product photos live in `assets/products/`. `shop.js` maps product names to the closest
-   real photo automatically; add new photos to that folder and tweak the `imageRules` list
-   in `shop.js` if you want a specific match.
+The shop implementation remains in `shop.html` and `shop.js`, but all shop links and calls to action are hidden in the site interface until launch. The shop page itself is still reachable by its direct URL (`/shop.html`). To restore a particular link later, remove its `hidden`, `aria-hidden`, and `tabindex` attributes in the relevant HTML file. Product and category pages currently direct visitors to contact M-Tek for availability and quotes.
 
-## Deploying
+## Customer reviews
 
-This is a static site — upload the whole folder to any static host (GitHub Pages, Netlify,
-Vercel, cPanel) or keep using the existing GitHub Pages workflow.
+The home page shows two excerpts from the public Google Business Profile and links back to the source. The displayed summary was **4.9/5 from 186 reviews when checked on 13 December 2026**. The review excerpts and count are maintained in `index.html`; this is a static snapshot and does not update automatically. Check the [Google Business Profile](https://www.google.com/maps?cid=12588846525794064894) before refreshing the figures or excerpts.
 
-## Inventory & Business App (in development)
+## Project files
 
-See [`docs/SPEC.md`](docs/SPEC.md) for the agreed spec of the **M-Tek Inventory app** —
-one Flutter codebase in [`app/`](app/) targeting Android, Windows and a PWA served at
-`/app`. Backend: Supabase + MongoDB (`backend/`, credentials in gitignored `.env`).
-`seed/` holds the owner-editable product import file. `preview/` is a runnable
-design preview of the app's 9 screens (M1), including login and the digital
-**Signature Passcode** flow. Target PWA URL:
-`https://mtekfiresafetyltd.github.io/m-tek_fire_safety_ltd.org/` (company
-GitHub Pages — the app opens at the bare URL, website under `/site/`;
-activation steps in `docs/SPEC.md` §11).
+- `styles.css` — shared visual system, responsive layout, and components
+- `script.js` — shared navigation and page interactions
+- `products.js` — catalogue data
+- `shop.js` — product filtering, cart, and checkout behaviour
+- `assets/img/` — logos, favicons, and site photography
+- `assets/img/company/` — eight M-Tek-provided company, event, training, and branded-equipment photos
+- `assets/products/` — product photography; image workflow is documented in [`assets/products/README.md`](assets/products/README.md)
+- `manifest.json` and `sitemap.xml` — site metadata and search-engine sitemap
+- `google87314f37a79f4269.html` — site verification file
+- `tools/update-image-paths.js` — optional product-photo audit and exact-name matching helper
+
+## Local preview and checks
+
+No package installation or build step is required. From the repository root, run:
+
+```sh
+python3 -m http.server 8000
+```
+
+Then open `http://localhost:8000`. For a product-photo audit, run:
+
+```sh
+node tools/update-image-paths.js
+```
+
+## Deployment
+
+The public site is now intended to use `https://mtekfiresafetyltd.com/`. Publish the repository root to the static host connected to that domain, keeping the relative paths to HTML pages, scripts, stylesheets, and assets intact. `sitemap.xml` lists the public M-Tek pages on the custom domain, and `robots.txt` points crawlers to that sitemap. Submit `https://mtekfiresafetyltd.com/sitemap.xml` in Google Search Console after the latest site version is deployed. There is no active build pipeline in this repository.
