@@ -68,4 +68,4 @@ node tools/update-image-paths.js
 
 ## Deployment
 
-Publish the repository root to GitHub Pages or another static host. The current published address is `https://mtekfiresafetyltd.github.io/m-tek_fire_safety_ltd.org/`; `sitemap.xml` lists the public pages on that host. When a dedicated M-Tek domain is purchased and connected to the site, update the sitemap URLs to that domain before submitting it to search engines. Keep the relative paths to HTML pages, scripts, stylesheets, and assets intact. There is no active site build pipeline in this repository.
+The public site is now intended to use `https://mtekfiresafetyltd.com/`. Publish the repository root to the static host connected to that domain, keeping the relative paths to HTML pages, scripts, stylesheets, and assets intact. `sitemap.xml` lists the public M-Tek pages on the custom domain, and `robots.txt` points crawlers to that sitemap. Submit `https://mtekfiresafetyltd.com/sitemap.xml` in Google Search Console after the latest site version is deployed. There is no active build pipeline in this repository.
