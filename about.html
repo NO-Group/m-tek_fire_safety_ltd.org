@@ -11,6 +11,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css">
+  <script src="catalog-api.js" defer></script>
   <script src="script.js" defer></script>
 </head>
 <body>
@@ -30,11 +31,11 @@
         <a href="products.html" class="nav-link">Products</a>
         <a href="services.html" class="nav-link">Services</a>
         <a href="gallery.html" class="nav-link">Gallery</a>
-        <a href="shop.html" class="nav-link" hidden aria-hidden="true" tabindex="-1">Shop</a>
+        <a href="shop.html" class="nav-link">Shop</a>
         <a href="contact.html" class="nav-link">Contact</a>
       </nav>
       <div class="header-actions">
-        <a href="shop.html" class="btn btn-primary btn-sm header-shop-btn" hidden aria-hidden="true" tabindex="-1">Shop Online</a>
+        <a href="shop.html" class="btn btn-primary btn-sm header-shop-btn">Shop Online</a>
         <button class="menu-toggle" aria-label="Open navigation"><span></span><span></span><span></span></button>
       </div>
     </div>
@@ -48,7 +49,7 @@
       <a href="products.html" class="nav-link">Products</a>
       <a href="services.html" class="nav-link">Services</a>
       <a href="gallery.html" class="nav-link">Gallery</a>
-      <a href="shop.html" class="nav-link" hidden aria-hidden="true" tabindex="-1">Shop Online</a>
+      <a href="shop.html" class="nav-link">Shop Online</a>
       <a href="contact.html" class="nav-link">Contact</a>
     </nav>
     <a href="https://wa.me/2348033498452" target="_blank" rel="noopener noreferrer" class="btn btn-whatsapp btn-block mobile-cta">Chat on WhatsApp</a>
@@ -90,7 +91,7 @@
           </p>
           <div class="hero-actions mt-3">
             <a href="contact.html" class="btn btn-primary">Work With Us</a>
-            <a href="shop.html" class="btn btn-outline" hidden aria-hidden="true" tabindex="-1">Browse Our Shop</a>
+            <a href="shop.html" class="btn btn-outline">Browse Our Shop</a>
           </div>
         </div>
         <div class="two-col-media reveal">
@@ -169,7 +170,7 @@
           <div class="timeline-item reveal">
             <span class="tl-year">2024 – Today</span>
             <h3>A complete safety partner</h3>
-            <p>358 products in our catalogue, nationwide delivery, and a growing base of organisational clients.</p>
+            <p>A current product catalogue, nationwide delivery, and a growing base of organisational clients.</p>
           </div>
         </div>
       </div>
@@ -179,7 +180,7 @@
     <section class="section section-dark">
       <div class="container stat-grid">
         <div class="stat-block reveal"><div class="stat-number">14+</div><div class="stat-label">Years in business</div></div>
-        <div class="stat-block reveal reveal-delay-1"><div class="stat-number">358</div><div class="stat-label">Products in catalogue</div></div>
+        <div class="stat-block reveal reveal-delay-1"><div class="stat-number" data-catalog-total>—</div><div class="stat-label">Products in catalogue</div></div>
         <div class="stat-block reveal reveal-delay-2"><div class="stat-number">100+</div><div class="stat-label">Organisations served</div></div>
         <div class="stat-block reveal reveal-delay-3"><div class="stat-number">6</div><div class="stat-label">Core service lines</div></div>
       </div>
@@ -229,7 +230,7 @@
           <li><a href="products.html">Products</a></li>
           <li><a href="services.html">Services</a></li>
           <li><a href="gallery.html">Gallery</a></li>
-          <li hidden><a href="shop.html" hidden aria-hidden="true" tabindex="-1">Shop Online</a></li>
+          <li><a href="shop.html">Shop Online</a></li>
           <li><a href="contact.html">Contact</a></li>
           <li><a href="terms.html">Terms &amp; Conditions</a></li>
           <li><a href="privacy.html">Privacy Policy</a></li>
@@ -243,7 +244,7 @@
           <li><a href="services.html">Refilling &amp; Maintenance</a></li>
           <li><a href="services.html">Fire Safety Training</a></li>
           <li><a href="services.html">Consultancy &amp; Risk Assessment</a></li>
-          <li hidden><a href="shop.html" hidden aria-hidden="true" tabindex="-1">Shop Fire Equipment</a></li>
+          <li><a href="shop.html">Shop Fire Equipment</a></li>
         </ul>
       </div>
       <div>

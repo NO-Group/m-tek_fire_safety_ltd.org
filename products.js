@@ -1,6 +1,7 @@
-// M-Tek Fire & Safety Ltd — product catalogue
-// Data only: prices are indicative in Naira (₦). To update the catalogue,
-// edit this file — no other code changes are required.
+// Legacy M-Tek catalogue snapshot retained for reference and the image audit.
+// The live shop no longer loads this file: products and public selling prices
+// come from the company app through the secure /api/catalog endpoint.
+// Do not treat this snapshot as the current price or stock source.
 //
 // Each product has: id, name, category, price (₦), description, featured, image
 //   - price: 0 or omit for "Price on request"

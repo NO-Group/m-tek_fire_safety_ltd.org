@@ -38,6 +38,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css">
+  <script src="catalog-api.js" defer></script>
   <script src="script.js" defer></script>
 </head>
 <body>
@@ -58,12 +59,12 @@
         <a href="products.html" class="nav-link">Products</a>
         <a href="services.html" class="nav-link">Services</a>
         <a href="gallery.html" class="nav-link">Gallery</a>
-        <a href="shop.html" class="nav-link" hidden aria-hidden="true" tabindex="-1">Shop</a>
+        <a href="shop.html" class="nav-link">Shop</a>
         <a href="contact.html" class="nav-link">Contact</a>
       </nav>
 
       <div class="header-actions">
-        <a href="shop.html" class="btn btn-primary btn-sm header-shop-btn" hidden aria-hidden="true" tabindex="-1">Shop Online</a>
+        <a href="shop.html" class="btn btn-primary btn-sm header-shop-btn">Shop Online</a>
         <button class="menu-toggle" aria-label="Open navigation"><span></span><span></span><span></span></button>
       </div>
     </div>
@@ -78,7 +79,7 @@
       <a href="products.html" class="nav-link">Products</a>
       <a href="services.html" class="nav-link">Services</a>
       <a href="gallery.html" class="nav-link">Gallery</a>
-      <a href="shop.html" class="nav-link" hidden aria-hidden="true" tabindex="-1">Shop Online</a>
+      <a href="shop.html" class="nav-link">Shop Online</a>
       <a href="contact.html" class="nav-link">Contact</a>
     </nav>
     <a href="https://wa.me/2348033498452" target="_blank" rel="noopener noreferrer" class="btn btn-whatsapp btn-block mobile-cta">
@@ -127,7 +128,7 @@
               <span class="hero-stat-label">Trusted fire &amp; safety partner</span>
             </div>
             <div class="hero-stat">
-              <span class="hero-stat-number">358 Products</span>
+              <span class="hero-stat-number"><span data-catalog-total>—</span> Products</span>
               <span class="hero-stat-label">In our certified catalogue</span>
             </div>
           </div>
@@ -199,7 +200,7 @@
         <header class="section-header reveal">
           <p class="eyebrow">What We Supply</p>
           <h2>Fire, Safety, Security &amp; Solar Equipment</h2>
-          <p>Core product categories supplied by M-Tek Fire &amp; Safety Ltd — with 358 items in our catalogue.</p>
+          <p>Core product categories supplied by M-Tek Fire &amp; Safety Ltd — with <span data-catalog-total>—</span> products in our current catalogue.</p>
         </header>
 
         <div class="grid-4">
@@ -211,7 +212,7 @@
               <h3>Fire Safety</h3>
             </div>
             <p>Extinguishers (CO₂, DCP, Foam, Water), alarm systems, hose reels, hydrants and fire blankets.</p>
-            <p class="mt-2"><a href="shop.html?category=Fire" hidden aria-hidden="true" tabindex="-1">Browse fire equipment →</a><a href="contact.html">Ask about fire equipment →</a></p>
+            <p class="mt-2"><a href="shop.html?category=Fire">Browse fire equipment →</a><a href="contact.html">Ask about fire equipment →</a></p>
           </article>
 
           <article class="card reveal reveal-delay-1">
@@ -222,7 +223,7 @@
               <h3>Safety &amp; PPE</h3>
             </div>
             <p>Helmets, boots, reflective vests, gloves, masks, harnesses and complete PPE kits.</p>
-            <p class="mt-2"><a href="shop.html?category=Safety" hidden aria-hidden="true" tabindex="-1">Browse safety gear →</a><a href="contact.html">Ask about safety gear →</a></p>
+            <p class="mt-2"><a href="shop.html?category=Safety">Browse safety gear →</a><a href="contact.html">Ask about safety gear →</a></p>
           </article>
 
           <article class="card reveal reveal-delay-2">
@@ -233,7 +234,7 @@
               <h3>Security Systems</h3>
             </div>
             <p>CCTV, burglar alarms, metal detectors, motion sensors and access-control devices.</p>
-            <p class="mt-2"><a href="shop.html?category=Security" hidden aria-hidden="true" tabindex="-1">Browse security systems →</a><a href="contact.html">Ask about security systems →</a></p>
+            <p class="mt-2"><a href="shop.html?category=Security">Browse security systems →</a><a href="contact.html">Ask about security systems →</a></p>
           </article>
 
           <article class="card reveal reveal-delay-3">
@@ -244,7 +245,7 @@
               <h3>Solar Power</h3>
             </div>
             <p>Solar panels, deep-cycle batteries, inverters, charge controllers and solar lighting.</p>
-            <p class="mt-2"><a href="shop.html?category=Solar" hidden aria-hidden="true" tabindex="-1">Browse solar equipment →</a><a href="contact.html">Ask about solar equipment →</a></p>
+            <p class="mt-2"><a href="shop.html?category=Solar">Browse solar equipment →</a><a href="contact.html">Ask about solar equipment →</a></p>
           </article>
         </div>
 
@@ -308,7 +309,7 @@
           <div class="stat-label">Years in business</div>
         </div>
         <div class="stat-block reveal reveal-delay-1">
-          <div class="stat-number">358</div>
+          <div class="stat-number" data-catalog-total>—</div>
           <div class="stat-label">Products in catalogue</div>
         </div>
         <div class="stat-block reveal reveal-delay-2">
@@ -447,7 +448,7 @@
           <li><a href="products.html">Products</a></li>
           <li><a href="services.html">Services</a></li>
           <li><a href="gallery.html">Gallery</a></li>
-          <li hidden><a href="shop.html" hidden aria-hidden="true" tabindex="-1">Shop Online</a></li>
+          <li><a href="shop.html">Shop Online</a></li>
           <li><a href="contact.html">Contact</a></li>
           <li><a href="terms.html">Terms &amp; Conditions</a></li>
           <li><a href="privacy.html">Privacy Policy</a></li>
@@ -461,7 +462,7 @@
           <li><a href="services.html">Refilling &amp; Maintenance</a></li>
           <li><a href="services.html">Fire Safety Training</a></li>
           <li><a href="services.html">Consultancy &amp; Risk Assessment</a></li>
-          <li hidden><a href="shop.html" hidden aria-hidden="true" tabindex="-1">Shop Fire Equipment</a></li>
+          <li><a href="shop.html">Shop Fire Equipment</a></li>
         </ul>
       </div>
       <div>

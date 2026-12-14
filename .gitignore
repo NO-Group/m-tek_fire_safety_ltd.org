@@ -1,10 +1,65 @@
-# Local tooling and generated dependency files
+# Local tools and dependency installs
 image-search/
 node_modules/
+backend/data/
 
-# Local secrets and credentials — never commit
+# Operating-system / editor files
+.DS_Store
+.idea/
+*.iml
+*.ipr
+*.iws
+.vs/
+*.slnx
+.vscode/
+
+# Build output and generated artifacts
+build/
+coverage/
+.dart_tool/
+.flutter-plugins
+.flutter-plugins-dependencies
+.pub-cache/
+.pub/
+**/doc/api/
+**/ios/Flutter/.last_build_id
+app.*.symbols
+app.*.map.json
+app/M-TEK-windows.zip
+
+# Android local build/signing files
+android/app/debug/
+android/app/profile/
+android/app/release/
+app/android/app/debug/
+app/android/app/profile/
+app/android/app/release/
+android/key.properties
+app/android/key.properties
+app/build_env.txt
+
+# Secrets and production signing material — never commit
 .env
 .env.*
 !.env.example
 *.pem
 *.key
+*.jks
+*.p12
+*.pfx
+*.cer
+signing-output/
+
+# General generated files
+*.class
+*.log
+*.pyc
+*.swp
+.atom/
+.build/
+.buildlog/
+.history
+.svn/
+.swiftpm/
+migrate_working_dir/
+previous_chat.txt

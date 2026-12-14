@@ -31,11 +31,11 @@
         <a href="products.html" class="nav-link">Products</a>
         <a href="services.html" class="nav-link">Services</a>
         <a href="gallery.html" class="nav-link">Gallery</a>
-        <a href="shop.html" class="nav-link" hidden aria-hidden="true" tabindex="-1">Shop</a>
+        <a href="shop.html" class="nav-link">Shop</a>
         <a href="contact.html" class="nav-link">Contact</a>
       </nav>
       <div class="header-actions">
-        <a href="shop.html" class="btn btn-primary btn-sm header-shop-btn" hidden aria-hidden="true" tabindex="-1">Shop Online</a>
+        <a href="shop.html" class="btn btn-primary btn-sm header-shop-btn">Shop Online</a>
         <button class="menu-toggle" aria-label="Open navigation"><span></span><span></span><span></span></button>
       </div>
     </div>
@@ -50,7 +50,7 @@
       <a href="products.html" class="nav-link">Products</a>
       <a href="services.html" class="nav-link">Services</a>
       <a href="gallery.html" class="nav-link">Gallery</a>
-      <a href="shop.html" class="nav-link" hidden aria-hidden="true" tabindex="-1">Shop Online</a>
+      <a href="shop.html" class="nav-link">Shop Online</a>
       <a href="contact.html" class="nav-link">Contact</a>
       <a href="terms.html" class="nav-link">Terms &amp; Conditions</a>
       <a href="privacy.html" class="nav-link active">Privacy Policy</a>
@@ -210,12 +210,8 @@
               </div>
               <h3>3.2 Automatically Collected Technical Data</h3>
               <p>
-                When you navigate `www.mtekfiresafety.com`, our web server hosting infrastructure (GitHub Pages / static CDNs) automatically records standard technical metadata necessary for network security and layout optimization:
+                Cloudflare Pages delivers this website and its same-origin catalogue endpoint. As with web hosting services generally, Cloudflare may process connection and request metadata (such as IP address, browser or device information, requested URL, and request time) to deliver and secure the service. The exact logs retained are determined by the hosting provider. M-Tek's website code does not include a behavioural analytics tracker, and the catalogue endpoint does not receive your cart or customer details.
               </p>
-              <ul>
-                <li><strong>Network Identifiers:</strong> Your Internet Protocol (IP) address, browser user-agent string, device type (desktop, tablet, mobile smartphone), operating system version, and screen resolution;</li>
-                <li><strong>Navigation Logs:</strong> Referring website URL, pages visited (`about.html`, `shop.html`, `gallery.html`), timestamps of access, and interactive elements clicked (such as category filters in `shop.js` or FAQ accordions in `script.js`).</li>
-              </ul>
               <h3>3.3 Strict Exclusion of Sensitive Financial &amp; Payment Credentials</h3>
               <div class="legal-notice alert">
                 <h4>No Credit Card or Financial Credential Collection</h4>
@@ -235,22 +231,16 @@
               </p>
               <h3>4.1 Plain Static Architecture (No Invasive Ad-Tracking Cookies)</h3>
               <p>
-                `www.mtekfiresafety.com` is built using clean HTML5, CSS3, and vanilla JavaScript (`script.js`, `products.js`, `shop.js`). <strong>WE DO NOT UTILIZE INVASIVE THIRD-PARTY BEHAVIORAL ADVERTISING COOKIES, CROSS-SITE TRACKING PIXELS, OR PERSISTENT MARKETING SURVEILLANCE SCRIPTS.</strong>
+                The site uses HTML, CSS, and JavaScript. The public catalogue is retrieved through a same-origin Cloudflare Pages Function, which reads approved product names, categories, selling prices, and image URLs from M-Tek’s Supabase catalogue. This request does not include your cart, customer details, or stock information. <strong>WE DO NOT UTILIZE INVASIVE THIRD-PARTY BEHAVIORAL ADVERTISING COOKIES, CROSS-SITE TRACKING PIXELS, OR PERSISTENT MARKETING SURVEILLANCE SCRIPTS.</strong>
               </p>
               <h3>4.2 Use of HTML5 Web Storage (`localStorage` — Key: <code>"mtekCart"</code>)</h3>
               <p>
-                In order to provide a seamless e-commerce shopping cart experience on our Shop page (`shop.html`), our custom JavaScript application (`shop.js`, lines 181 and 186) utilizes standard <strong>HTML5 Web Storage (`localStorage`)</strong>.
+                The Shop page (`shop.html`) uses standard <strong>HTML5 Web Storage (`localStorage`)</strong> to keep cart selections on your device. Product details and current selling prices are retrieved separately from our catalogue service.
               </p>
               <ul>
                 <li><strong>How It Works:</strong> When you click "Add to Cart" on any fire extinguisher, CCTV kit, or solar inverter, `shop.js` executes the browser command <code>localStorage.setItem("mtekCart", JSON.stringify(cart))</code>. When you reload the page or navigate to another section of our website, the script executes <code>localStorage.getItem("mtekCart")</code> to reload your selected items.</li>
-                <li><strong>Why It Is Strictly Necessary:</strong> Storing the `"mtekCart"` object locally in your web browser allows you to browse our 358-product catalogue without losing your cart selections, without requiring you to register a user account, and without sending your browsing habits to a remote database server.</li>
-                <li><strong>Duration &amp; User Control:</strong> Data stored in the `"mtekCart"` key remains on your device solely for your convenience until:
-                  <ol>
-                    <li>You click the <strong>"Clear Cart"</strong> button in the shopping modal;</li>
-                    <li>You click <strong>"Order on WhatsApp"</strong> or <strong>"Order on Email"</strong>, which automatically executes <code>clearCart()</code> upon compilation; or</li>
-                    <li>You clear your web browser's local cache or storage via your browser settings.</li>
-                  </ol>
-                </li>
+                <li><strong>Why It Is Strictly Necessary:</strong> Storing the `"mtekCart"` object locally in your web browser keeps your cart selections on your device without requiring an account. The separate catalogue request retrieves public product details and prices; it does not transmit your cart or customer details to the catalogue service.</li>
+                <li><strong>Duration &amp; User Control:</strong> Data stored under the `"mtekCart"` key remains on your device until you click <strong>"Clear cart"</strong> or remove it through your browser's storage settings. Choosing WhatsApp or email checkout opens the relevant external app with an order request; it does not automatically clear the locally stored cart. Information you choose to send is handled by that messaging or email provider and M-Tek.</li>
               </ul>
               <h3>4.3 Third-Party Map Embeds &amp; External Service Cookies</h3>
               <p>
@@ -292,7 +282,7 @@
               </p>
               <ul>
                 <li>Guarding our web infrastructure against cyberattacks, SQL injection, scraping, and denial-of-service attempts;</li>
-                <li>Analyzing aggregate catalogue browsing patterns to optimize product availability in Kaduna;</li>
+                <li>Operating and securing the public website and providing current product details and selling prices through the read-only catalogue endpoint;</li>
                 <li>Sending administrative service reminders to existing clients regarding annual fire extinguisher refilling and cylinder hydrostatic pressure testing due dates.</li>
               </ul>
               <h3>5.4 Explicit Consent</h3>
@@ -334,7 +324,7 @@
                     <tr>
                       <td><strong>Hosting &amp; Email Providers</strong></td>
                       <td>Enquiry email text, headers, and standard server access logs.</td>
-                      <td>Website hosting (GitHub Pages), email transmission (Gmail/Google Workspace), and network security.</td>
+                      <td>Website hosting and security (Cloudflare Pages); read-only retrieval of public catalogue data from M-Tek's Supabase project; and email transmission through the visitor's chosen email provider.</td>
                     </tr>
                     <tr>
                       <td><strong>Legal, Tax &amp; Audit Advisors</strong></td>
@@ -418,7 +408,7 @@
                     <tr>
                       <td><strong>Browser Local Storage (`"mtekCart"`)</strong></td>
                       <td>Persists locally until cleared by user</td>
-                      <td>Client-side shopping cart persistence; automatically wiped upon checkout or browser cache clearing.</td>
+                      <td>Client-side shopping cart persistence until the visitor clears the cart or removes the website's local storage through browser settings.</td>
                     </tr>
                   </tbody>
                 </table>
@@ -461,7 +451,7 @@
             <div id="pr-transfers" class="legal-section">
               <h2><span class="section-num">10</span> International Data Transfers &amp; Cloud CDNs</h2>
               <p>
-                While M-Tek Fire &amp; Safety Ltd operates from Kaduna, Nigeria, certain communication and hosting technologies utilized by our website—such as GitHub Pages static hosting, Google Maps interactive iframes, and Meta/WhatsApp messaging APIs—may route encrypted network traffic or store backup server logs on cloud servers located outside the Federal Republic of Nigeria.
+                While M-Tek Fire &amp; Safety Ltd operates from Kaduna, Nigeria, some services used by the website—including Cloudflare Pages hosting, Supabase catalogue storage, Google Maps embeds, and Meta/WhatsApp messaging—may process data in other countries. Their precise processing locations and safeguards depend on each provider and the applicable service configuration. The public catalogue endpoint retrieves product information only; it does not send customer details or cart contents to Supabase.
               </p>
               <h3>10.1 Adequacy Safeguards Under NDPA 2023</h3>
               <p>
@@ -573,7 +563,7 @@
           <li><a href="products.html">Products</a></li>
           <li><a href="services.html">Services</a></li>
           <li><a href="gallery.html">Gallery</a></li>
-          <li hidden><a href="shop.html" hidden aria-hidden="true" tabindex="-1">Shop Online</a></li>
+          <li><a href="shop.html">Shop Online</a></li>
           <li><a href="contact.html">Contact</a></li>
           <li><a href="terms.html">Terms &amp; Conditions</a></li>
           <li><a href="privacy.html">Privacy Policy</a></li>
@@ -587,7 +577,7 @@
           <li><a href="services.html">Refilling &amp; Maintenance</a></li>
           <li><a href="services.html">Fire Safety Training</a></li>
           <li><a href="services.html">Consultancy &amp; Risk Assessment</a></li>
-          <li hidden><a href="shop.html" hidden aria-hidden="true" tabindex="-1">Shop Fire Equipment</a></li>
+          <li><a href="shop.html">Shop Fire Equipment</a></li>
         </ul>
       </div>
       <div>

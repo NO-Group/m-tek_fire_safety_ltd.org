@@ -4,14 +4,14 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Shop Online | M-Tek Fire & Safety Ltd — Fire, Safety, Security & Solar Equipment</title>
-  <meta name="description" content="Browse 358 fire safety, security, solar, PPE and alarm products from M-Tek Fire & Safety Ltd. Add to cart and checkout via WhatsApp or email.">
+  <meta name="description" content="Browse M-Tek Fire & Safety Ltd’s live fire safety, security, solar, PPE and alarm catalogue. Add to cart and request an order by WhatsApp or email.">
   <link rel="icon" href="assets/img/favicon-32.png" sizes="32x32">
   <link rel="icon" href="assets/img/favicon-64.png" sizes="64x64">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css">
-  <script src="products.js" defer></script>
+  <script src="catalog-api.js" defer></script>
   <script src="script.js" defer></script>
   <script src="shop.js" defer></script>
 </head>
@@ -32,7 +32,7 @@
         <a href="products.html" class="nav-link">Products</a>
         <a href="services.html" class="nav-link">Services</a>
         <a href="gallery.html" class="nav-link">Gallery</a>
-        <a href="shop.html" class="nav-link active" hidden aria-hidden="true" tabindex="-1">Shop</a>
+        <a href="shop.html" class="nav-link active">Shop</a>
         <a href="contact.html" class="nav-link">Contact</a>
       </nav>
       <div class="header-actions">
@@ -53,7 +53,7 @@
       <a href="products.html" class="nav-link">Products</a>
       <a href="services.html" class="nav-link">Services</a>
       <a href="gallery.html" class="nav-link">Gallery</a>
-      <a href="shop.html" class="nav-link active" hidden aria-hidden="true" tabindex="-1">Shop Online</a>
+      <a href="shop.html" class="nav-link active">Shop Online</a>
       <a href="contact.html" class="nav-link">Contact</a>
     </nav>
     <a href="https://wa.me/2348033498452" target="_blank" rel="noopener noreferrer" class="btn btn-whatsapp btn-block mobile-cta">Chat on WhatsApp</a>
@@ -70,7 +70,7 @@
         <h1>Shop fire safety, security &amp; solar equipment online</h1>
         <p class="lead">Browse M-Tek's curated range of extinguishers, safety gear, security devices, solar equipment, alarms and surveillance. Add to cart, then checkout via WhatsApp or email.</p>
         <div class="shop-stats">
-          <span class="shop-stat"><strong>358</strong> catalogue products</span>
+          <span class="shop-stat"><strong data-catalog-total>—</strong> catalogue products</span>
           <span class="shop-stat"><strong>5</strong> categories</span>
           <span class="shop-stat"><strong>Fast</strong> nationwide delivery</span>
           <span class="shop-stat"><strong>Secure</strong> WhatsApp / email checkout</span>
@@ -130,7 +130,7 @@
 
         <div class="info-card mt-4 reveal" style="border-left-color:var(--gold-500);">
           <h3>💡 Ordering made simple</h3>
-          <p style="margin-bottom:.4rem;">Prices are indicative — final confirmation, availability and delivery cost are sent after we review your order.</p>
+          <p style="margin-bottom:.4rem;">Displayed prices are indicative; M-Tek will confirm your order and delivery cost after review.</p>
           <p style="margin-bottom:0;">Prefer to talk? Call <a href="tel:08033498452"><strong>0803 349 8452</strong></a> or <a href="https://wa.me/2348033498452" target="_blank" rel="noopener noreferrer"><strong>chat with us on WhatsApp</strong></a> for bulk and institutional pricing.</p>
         </div>
       </div>
@@ -151,7 +151,7 @@
           <span>Subtotal</span>
           <strong id="cartTotal">₦0</strong>
         </div>
-        <p class="cart-note">Prices and availability are indicative. Final confirmation will be sent after we review your order.</p>
+        <p class="cart-note">Displayed prices are indicative. M-Tek will confirm your order after review.</p>
       </div>
       <form class="cart-checkout" id="checkoutForm">
         <h3>Customer details</h3>
@@ -213,7 +213,7 @@
           <li><a href="products.html">Products</a></li>
           <li><a href="services.html">Services</a></li>
           <li><a href="gallery.html">Gallery</a></li>
-          <li hidden><a href="shop.html" hidden aria-hidden="true" tabindex="-1">Shop Online</a></li>
+          <li><a href="shop.html">Shop Online</a></li>
           <li><a href="contact.html">Contact</a></li>
           <li><a href="terms.html">Terms &amp; Conditions</a></li>
           <li><a href="privacy.html">Privacy Policy</a></li>
@@ -227,7 +227,7 @@
           <li><a href="services.html">Refilling &amp; Maintenance</a></li>
           <li><a href="services.html">Fire Safety Training</a></li>
           <li><a href="services.html">Consultancy &amp; Risk Assessment</a></li>
-          <li hidden><a href="shop.html" hidden aria-hidden="true" tabindex="-1">Shop Fire Equipment</a></li>
+          <li><a href="shop.html">Shop Fire Equipment</a></li>
         </ul>
       </div>
       <div>

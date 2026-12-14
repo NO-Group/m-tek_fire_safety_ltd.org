@@ -1,71 +1,66 @@
-# M-Tek Fire & Safety Ltd Website
+# M-Tek Fire & Safety Ltd — Website and Office App
 
-The public website for M-Tek Fire & Safety Ltd, a fire-safety, security, and solar-equipment supplier based in Kaduna, Nigeria (RC 1082534). It is a multi-page static site built with HTML, CSS, and vanilla JavaScript.
+This repository is the shared source tree for the public M-Tek website and the company stock-management app. The public website stays at the repository root. The Flutter app, its Supabase backend, and the app's build/deployment tooling live in their own top-level directories; the old duplicate website formerly bundled with the app has been removed.
 
-## Website pages
+## Project layout
 
-| Page | File | Purpose |
-| --- | --- | --- |
-| Home | `index.html` | Company overview, services, product categories, company photos, and Google reviews |
-| About | `about.html` | Company history, values, milestones, and current catalogue statistics |
-| Products | `products.html` | Product categories and enquiry links |
-| Services | `services.html` | Service descriptions and industries served |
-| Gallery | `gallery.html` | Product and M-Tek company-photo gallery |
-| Contact | `contact.html` | Contact details, enquiry form, offices, and FAQ |
-| Terms | `terms.html` | Website and sales terms |
-| Privacy | `privacy.html` | Privacy and data-handling information |
-| Shop | `shop.html` | Product catalogue, cart, and checkout implementation |
+| Path | Purpose |
+| --- | --- |
+| Root HTML, `styles.css`, `script.js`, `assets/` | Current public website |
+| `shop.html`, `shop.js`, `catalog-api.js` | Public Shop and live catalogue client |
+| `functions/api/catalog.js` | Read-only public catalogue endpoint for Cloudflare Pages |
+| `app/` | Flutter stock-management app (Android and Windows builds) |
+| `supabase/` | Supabase Edge Function and database migration used by the app |
+| `backend/` | Supabase health-check and operational tooling; not the production API server |
+| `ci/` | Android and Windows build scripts |
+| `.github/workflows/` | App build and Supabase deployment workflows |
+| `tools/` | App API contract/tests and the website's legacy image audit helper |
+| `seed/` | Editable product-import template for app setup |
+| `docs/` | App operations, security, architecture, migration, and document-generation notes |
 
-## Current catalogue
+## Shared product catalogue
 
-`products.js` is the website's active product-data source. It contains **358 products** across five categories:
+The app's Supabase-backed `products` collection is the source of truth for public product details and selling prices. The Shop reads `/api/catalog` through a Cloudflare Pages Function. The function returns only public product fields (ID, name, brand, category, selling price, HTTPS image URL, and featured status); it does not return cost prices, on-hand quantity, reorder levels, customer data, receipts, or staff records.
 
-| Category | Products |
-| --- | ---: |
-| Fire | 145 |
-| Safety | 64 |
-| Security | 11 |
-| Solar | 26 |
-| Home Automation, Alarm & Surveillance | 112 |
-| **Total** | **358** |
+The Shop refreshes its catalogue on opening, when the page regains focus, and periodically while open. It shows **Price on request** for products without a positive selling price. It does not display stock quantities or stock/availability status. Website checkout opens a WhatsApp or email order request; it does not reserve stock or record a sale in the app.
 
-The four CSV files in `assets/` are retained as source/reference material; the site does not load them at runtime. Update the live catalogue in `products.js`.
+`products.js` remains only as a legacy reference for the existing image-audit helper. The public Shop no longer loads it for product data or prices. Make catalogue, price, and inventory changes in the company app.
 
-## Shop status
+### Cloudflare Pages configuration
 
-The shop implementation remains in `shop.html` and `shop.js`, but all shop links and calls to action are hidden in the site interface until launch. The shop page itself is still reachable by its direct URL (`/shop.html`). To restore a particular link later, remove its `hidden`, `aria-hidden`, and `tabindex` attributes in the relevant HTML file. Product and category pages currently direct visitors to contact M-Tek for availability and quotes.
+The public website and `functions/` directory are deployed on Cloudflare Pages. Configure these server-side variables in the Pages project:
 
-## Customer reviews
+- `SUPABASE_URL` — the Supabase project URL
+- `SUPABASE_SERVICE_ROLE_KEY` — stored as a Cloudflare secret, never as a browser/public variable
 
-The home page shows two excerpts from the public Google Business Profile and links back to the source. The displayed summary was **4.9/5 from 186 reviews when checked on 13 December 2026**. The review excerpts and count are maintained in `index.html`; this is a static snapshot and does not update automatically. Check the [Google Business Profile](https://www.google.com/maps?cid=12588846525794064894) before refreshing the figures or excerpts.
+The key is used only inside `functions/api/catalog.js`. If the settings are missing or Supabase is unavailable, the site reports a catalogue error rather than reverting to stale website prices.
 
-## Project files
+## The Office app
 
-- `styles.css` — shared visual system, responsive layout, and components
-- `script.js` — shared navigation and page interactions
-- `products.js` — catalogue data
-- `shop.js` — product filtering, cart, and checkout behaviour
-- `assets/img/` — logos, favicons, and site photography
-- `assets/img/company/` — eight M-Tek-provided company, event, training, and branded-equipment photos
-- `assets/products/` — product photography; image workflow is documented in [`assets/products/README.md`](assets/products/README.md)
-- `manifest.json` and `sitemap.xml` — site metadata and search-engine sitemap
-- `google87314f37a79f4269.html` — site verification file
-- `tools/update-image-paths.js` — optional product-photo audit and exact-name matching helper
+`app/` contains the Flutter client and platform projects. It talks to Supabase Auth and the `data-api` Edge Function in `supabase/functions/data-api/index.ts`; business records are stored in the Supabase Postgres-backed data API, not in public website files. The app supports product, stock, customer, sales, document, and staff workflows. Keep customer, receipt, staff, and other operational records in the protected backend, not in this repository or public website responses.
 
-## Local preview and checks
+Build and deployment instructions are in [`app/README.md`](app/README.md), [`supabase/README.md`](supabase/README.md), and [`backend/README.md`](backend/README.md). The workflows in `.github/workflows/` run on the actual repository root, with scripts under `ci/` and Supabase code under `supabase/`.
 
-No package installation or build step is required. From the repository root, run:
+Common local app checks (requires Flutter SDK):
+
+```sh
+cd app
+flutter pub get
+flutter test
+```
+
+The CI build scripts in `ci/` build Android and Windows releases. Supabase deployment requires the GitHub Actions secrets documented in `supabase/README.md`; do not put access tokens, service-role keys, signing keys, or local build credentials in Git.
+
+## Local website preview
+
+A plain static preview can be served from the repository root:
 
 ```sh
 python3 -m http.server 8000
 ```
 
-Then open `http://localhost:8000`. For a product-photo audit, run:
-
-```sh
-node tools/update-image-paths.js
-```
+This serves the website files but does not execute Cloudflare Pages Functions. Testing the live catalogue endpoint locally requires a Pages Functions development environment with the server-side Supabase variables configured.
 
 ## Deployment
 
-The public site is now intended to use `https://mtekfiresafetyltd.com/`. Publish the repository root to the static host connected to that domain, keeping the relative paths to HTML pages, scripts, stylesheets, and assets intact. `sitemap.xml` lists the public M-Tek pages on the custom domain, and `robots.txt` points crawlers to that sitemap. Submit `https://mtekfiresafetyltd.com/sitemap.xml` in Google Search Console after the latest site version is deployed. There is no active build pipeline in this repository.
+The public site is `https://mtekfiresafetyltd.com/`. Cloudflare Pages should continue deploying the website at the repository root and its `functions/` directory. `sitemap.xml` and `robots.txt` describe the public M-Tek pages. The app build/release and Supabase Edge Function deployment workflows are separately defined under `.github/workflows/`.
