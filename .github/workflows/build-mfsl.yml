@@ -52,6 +52,16 @@ jobs:
           name: MFSL-Office-Android-APK
           path: app/build/app/outputs/flutter-apk/app-release.apk
           if-no-files-found: error
+      - name: Attach Android failure diagnostics
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: MFSL-Android-Build-Diagnostics
+          path: |
+            ${{ runner.temp }}/apk-build.log
+            ${{ runner.temp }}/pdf-test.log
+            ${{ runner.temp }}/failed-build-notes.md
+          if-no-files-found: ignore
 
   windows:
     runs-on: windows-latest
