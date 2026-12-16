@@ -114,12 +114,12 @@ anonymously readable). Keep `APP_VERSION` in `index.ts` in sync with
 
 ## The exhaustive contract gate
 
-`tools/api_contract.json` lists the **complete** 50-route API surface.
+`tools/api_contract.json` lists the **complete** 53-route API surface.
 `tools/contract_audit.py` cross-checks it against the Edge Function, the Dart
 client, the SQL migration/RPC grants, the shim operators, all version markers
-and both CI workflows — 41 checks, any failure stops the build. It runs as step
+and both CI workflows — 50 checks, any failure stops the build. It runs as step
 1 of `deploy-edge.yml` and step 0 of `ci/build-android.sh`. The deploy E2E also
-dispatches 48 of the 52 routes live with a real JWT; the 4 skipped
+dispatches 49 of the 53 routes live with a real JWT; the 4 skipped
 routes are the only ones that would write on an empty body, each with a
 reason recorded in the manifest. Every dispatched probe is proven read-only. See `docs/SUPABASE_MIGRATION.md` §9 for the exact coverage and the
 explicit list of what is still unproven. Adding a route, renaming a response

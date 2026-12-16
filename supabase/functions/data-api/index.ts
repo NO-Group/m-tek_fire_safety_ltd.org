@@ -42,7 +42,7 @@ const CEO_PHONE = '+2348033498452';
 const CEO_UID = Deno.env.get('MTEK_CEO_UID') ?? '';
 // Bundle marker returned by GET /health so a deploy can be VERIFIED from
 // the outside (bump whenever index.ts changes).
-const BUNDLE_VERSION = '2026-09-19-office-suite1';
+const BUNDLE_VERSION = '2026-12-13-public-catalog1';
 const STORAGE = 'supabase-postgres';
 
 // App release marker. The repo is PRIVATE, so devices cannot query the GitHub
@@ -615,12 +615,51 @@ const fmtN = (n: number) => '₦' + Math.round(n).toLocaleString('en-NG');
 const BOOK_TYPES = ['receiptIssue', 'receipt', 'invoice', 'mils', 'waybill', 'deliverynote', 'stockreceipt', 'paymentvoucher'];
 const now = () => new Date().toISOString();
 
-function json(data: unknown, status = 200) {
+function json(data: unknown, status = 200, extraHeaders: Record<string, string> = {}) {
   return new Response(JSON.stringify(data), {
-    status, headers: { ...CORS, 'Content-Type': 'application/json' },
+    status, headers: { ...CORS, 'Content-Type': 'application/json', ...extraHeaders },
   });
 }
 const err = (status: number, message: string) => json({ error: message }, status);
+
+// Public Shop projection. Keep the database read in the same Supabase data-api
+// and products collection used by the authenticated app, but never serialize
+// inventory or other private fields into the website response.
+function publicCatalogProduct(doc: Record<string, unknown>): Record<string, unknown> | null {
+  if (doc.is_published === false) return null;
+  const id = String(doc.id ?? doc._id ?? '').trim().slice(0, 100);
+  const name = String(doc.name ?? '').trim().slice(0, 200);
+  const price = Number(doc.selling_price);
+  if (!id || !name || !Number.isFinite(price) || price <= 0) return null;
+
+  const categoryValue = String(doc.category ?? '').trim().toLowerCase();
+  const category = ({
+    fire: 'Fire', safety: 'Safety', security: 'Security', solar: 'Solar',
+    automation: 'Home Automation, Alarm & Surveillance',
+  } as Record<string, string>)[categoryValue] ?? 'Other';
+  const images: string[] = [];
+  if (Array.isArray(doc.image_urls)) {
+    for (const candidate of doc.image_urls.slice(0, 10)) {
+      if (typeof candidate !== 'string' || !candidate.trim()) continue;
+      try {
+        const imageUrl = new URL(candidate.trim());
+        if (imageUrl.protocol === 'https:' && !images.includes(imageUrl.href)) images.push(imageUrl.href);
+      } catch { /* Ignore non-public or malformed image URLs. */ }
+    }
+  }
+
+  return {
+    id,
+    name,
+    brand: typeof doc.brand === 'string' ? doc.brand.trim().slice(0, 100) : '',
+    category,
+    description: typeof doc.description === 'string' ? doc.description.trim().slice(0, 1200) : '',
+    price: Math.round(price),
+    images,
+    image: images[0] ?? '',
+    featured: doc.featured === true,
+  };
+}
 
 async function audit(section: string, action: string, ref: string, user: Profile) {
   try {
@@ -1249,6 +1288,17 @@ Deno.serve(async (req: Request) => {
       );
       profileCache.delete(uid);
       return json({ ok: true });
+    }
+
+    // Website read path: same Postgres-backed products collection that the app
+    // edits through /api/products/upsert. This route is deliberately public and
+    // read-only; its response is an explicit storefront allowlist.
+    if (route === 'GET /api/public/catalog') {
+      const rows = await (await coll.products()).find({}).sort({ name: 1 }).limit(5000).toArray();
+      const products = rows
+        .map((row: Record<string, unknown>) => publicCatalogProduct(row))
+        .filter((product: Record<string, unknown> | null): product is Record<string, unknown> => product !== null);
+      return json({ products }, 200, { 'Cache-Control': 'no-store, max-age=0' });
     }
 
     const user = await auth(req);
