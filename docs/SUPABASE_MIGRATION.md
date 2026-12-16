@@ -506,7 +506,7 @@ a build-failing gate. Nothing can drift silently again.
 
 ### The permanent gate
 
-`tools/contract_audit.py` (stdlib only, no dependencies) performs **51 checks**,
+`tools/contract_audit.py` (stdlib only, no dependencies) performs **53 checks**,
 each of which fails the build on any mismatch:
 
 1. `tools/api_contract.json` equals the 53 routes actually declared in

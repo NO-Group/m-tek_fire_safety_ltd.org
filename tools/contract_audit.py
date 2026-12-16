@@ -370,6 +370,22 @@ check('CEO/Admin app includes Website publishing module',
       "Destination('website', 'Website'" in read('app/lib/ui/app_shell.dart')
       and "'website' => WebsiteScreen()" in read('app/lib/ui/app_shell.dart')
       and '_website' in read('app/lib/ui/app_shell.dart'))
+gallery_page = read('gallery.html')
+gallery_sync = read('gallery-catalog-sync.js')
+check('public Gallery syncs published app product photos through the read-only catalogue and excludes private fields',
+      'catalog-api.js' in gallery_page and 'gallery-catalog-sync.js' in gallery_page
+      and 'window.MTEK_CATALOG_API' in gallery_sync and 'api.load()' in gallery_sync
+      and all(field in gallery_sync for field in ['product.name', 'product.category', 'product.image', 'product.images'])
+      and all(field not in gallery_sync for field in ['product.price', 'product.qty_on_hand', 'product.availability'])
+      and 'mtek:site-content-updated' in gallery_sync
+      and 'Staff records' in gallery_page and 'customer-site photos remain private' in gallery_page)
+check('Gallery public-facing company references use the full M-Tek Fire & Safety Ltd name',
+      bool(gallery_page)
+      and not re.search(r'M-Tek(?! Fire &amp; Safety Ltd)', gallery_page)
+      and not re.search(r'M-Tek(?! Fire & Safety Ltd)', read('website-content.defaults.json'))
+      and 'M-Tek Fire & Safety Ltd public Gallery' in read('app/lib/ui/screens/website_screen.dart')
+      and '_fullCompanyName' in read('app/lib/ui/screens/website_screen.dart')
+      and 'fullCompanyName' in read('site-content.js'))
 blog = read('blog.html')
 blog_article_ids = set(re.findall(r'<article[^>]+id="([^"]+)"', blog))
 blog_fragment_links = set(re.findall(r'href="#([^"]+)"', blog))

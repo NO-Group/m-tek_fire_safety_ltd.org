@@ -4,6 +4,9 @@
 (() => {
   const FALLBACK_URL = "/website-content.defaults.json";
   const text = (value) => typeof value === "string" ? value : "";
+  const fullCompanyName = (value) => text(value)
+    .replace(/M-Tek Fire & Safety(?! Ltd)/g, "M-Tek Fire & Safety Ltd")
+    .replace(/M-Tek(?! Fire & Safety Ltd)/g, "M-Tek Fire & Safety Ltd");
   const digits = (value) => text(value).replace(/[^0-9+]/g, "");
   const get = (object, path) => path.split(".").reduce((value, key) => value && value[key], object);
   const replaceLiteral = (source, before, after) => before ? source.split(before).join(after) : source;
@@ -208,12 +211,12 @@
       const article = document.createElement("div");
       article.className = "gallery-item reveal";
       article.setAttribute("data-gallery-item", "");
-      article.setAttribute("data-category", text(item.category));
-      article.setAttribute("data-caption", text(item.description));
+      article.setAttribute("data-category", fullCompanyName(item.category));
+      article.setAttribute("data-caption", fullCompanyName(item.description));
       article.setAttribute("data-categories", text(item.tags));
       const image = document.createElement("img");
       image.src = safeUrl(item.image);
-      image.alt = text(item.imageAlt || item.title);
+      image.alt = fullCompanyName(item.imageAlt || item.title);
       image.loading = "lazy";
       const zoom = document.createElement("span");
       zoom.className = "gallery-zoom";
@@ -222,9 +225,9 @@
       const overlay = document.createElement("div");
       overlay.className = "gallery-overlay";
       const category = document.createElement("span");
-      category.textContent = text(item.category);
+      category.textContent = fullCompanyName(item.category);
       const title = document.createElement("h3");
-      title.textContent = text(item.title);
+      title.textContent = fullCompanyName(item.title);
       overlay.append(category, title);
       article.append(image, zoom, overlay);
       return article;
@@ -251,6 +254,7 @@
       renderGallery(content);
       lastContent = fingerprint;
       document.documentElement.dataset.siteContentLoaded = "true";
+      window.dispatchEvent?.(new CustomEvent("mtek:site-content-updated"));
     } catch (error) {
       console.warn('Website content refresh failed; keeping the last successful snapshot.', error);
     } finally {

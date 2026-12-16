@@ -154,3 +154,111 @@ try {
   if (originalNodeFilter === undefined) delete globalThis.NodeFilter;
   else globalThis.NodeFilter = originalNodeFilter;
 }
+
+// The public Gallery consumes only approved product photos from the same
+// read-only catalogue contract; private app Gallery records stay out of scope.
+class GalleryTestElement {
+  constructor(tagName = 'div') {
+    this.tagName = tagName;
+    this.attributes = new Map();
+    this.children = [];
+    this.parentNode = null;
+    this.className = '';
+    this.classList = {
+      add: (name) => { this.className = `${this.className} ${name}`.trim(); },
+      contains: (name) => this.className.split(/\s+/).includes(name),
+    };
+    this.isConnected = true;
+    this.textContent = '';
+    this.src = '';
+  }
+  setAttribute(name, value) { this.attributes.set(name, String(value)); }
+  getAttribute(name) {
+    if (name === 'src' && this.src) return this.src;
+    return this.attributes.get(name) ?? null;
+  }
+  append(...items) {
+    for (const item of items) { item.parentNode = this; this.children.push(item); }
+  }
+  remove() {
+    if (this.parentNode) this.parentNode.children = this.parentNode.children.filter((item) => item !== this);
+    this.isConnected = false;
+  }
+  querySelectorAll(selector) {
+    const all = [];
+    const visit = (node) => {
+      for (const child of node.children) {
+        all.push(child);
+        visit(child);
+      }
+    };
+    visit(this);
+    if (selector === '[data-catalog-product]') return all.filter((item) => item.getAttribute('data-catalog-product'));
+    if (selector === '[data-gallery-item] img') return all.filter((item) =>
+      item.tagName === 'img' && ancestorsHave(item, 'data-gallery-item'));
+    if (selector === '[data-gallery-item]') return all.filter((item) => item.getAttribute('data-gallery-item') !== null);
+    return [];
+  }
+}
+function ancestorsHave(node, attribute) {
+  for (let parent = node.parentNode; parent; parent = parent.parentNode) {
+    if (parent.getAttribute(attribute) !== null) return true;
+  }
+  return false;
+}
+
+const originalGalleryWindow = globalThis.window;
+const originalGalleryDocument = globalThis.document;
+try {
+  const galleryHost = new GalleryTestElement();
+  const basePhoto = new GalleryTestElement('img');
+  basePhoto.src = '/assets/editorial.jpg';
+  const baseItem = new GalleryTestElement();
+  baseItem.setAttribute('data-gallery-item', '');
+  baseItem.append(basePhoto);
+  galleryHost.append(baseItem);
+  const listeners = new Map();
+  const productPayloadForGallery = [{
+    id: 'public-product-1', name: 'ABC Extinguisher', category: 'Fire',
+    image: 'https://images.example.test/main.jpg',
+    images: ['https://images.example.test/main.jpg', 'https://images.example.test/side.jpg'],
+    price: 123456, qty_on_hand: 999, internal_note: 'private marker',
+  }];
+  globalThis.window = {
+    location: { href: 'https://mtekfiresafetyltd.com/gallery.html', origin: 'https://mtekfiresafetyltd.com' },
+    MTEK_CATALOG_API: { async load() { return productPayloadForGallery; } },
+    addEventListener(name, callback) { listeners.set(name, callback); },
+    setInterval() {},
+  };
+  globalThis.document = {
+    visibilityState: 'visible',
+    querySelector(selector) { return selector === '[data-site-gallery]' ? galleryHost : null; },
+    querySelectorAll() { return []; },
+    addEventListener() {},
+    createElement(tagName) { return new GalleryTestElement(tagName); },
+  };
+  await loadFunction('gallery-catalog-sync.js');
+  await new Promise((resolve) => setImmediate(resolve));
+  const synchronized = galleryHost.querySelectorAll('[data-catalog-product]');
+  assert.equal(synchronized.length, 2, 'published product images should appear once each');
+  assert.deepEqual(synchronized.map((card) => card.children[0].src), [
+    'https://images.example.test/main.jpg', 'https://images.example.test/side.jpg',
+  ]);
+  assert.ok(synchronized.every((card) => card.getAttribute('data-categories') === 'fire'));
+  assert.ok(synchronized.every((card) => card.children[0].alt.includes('M-Tek Fire & Safety Ltd')));
+  const publicGalleryMarkup = JSON.stringify(synchronized.map((card) => ({
+    attributes: Array.from(card.attributes.entries()),
+    image: { src: card.children[0].src, alt: card.children[0].alt },
+    labels: card.children[2].children.map((label) => label.textContent),
+  })));
+  assert.equal(publicGalleryMarkup.includes('123456'), false);
+  assert.equal(publicGalleryMarkup.includes('999'), false);
+  assert.equal(publicGalleryMarkup.includes('private marker'), false);
+  assert.equal(listeners.has('mtek:site-content-updated'), true);
+  console.log('Public Gallery product-photo synchronization excludes private catalogue fields');
+} finally {
+  if (originalGalleryWindow === undefined) delete globalThis.window;
+  else globalThis.window = originalGalleryWindow;
+  if (originalGalleryDocument === undefined) delete globalThis.document;
+  else globalThis.document = originalGalleryDocument;
+}

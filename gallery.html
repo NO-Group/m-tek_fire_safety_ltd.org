@@ -3,15 +3,17 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Gallery | M-Tek Fire & Safety Ltd — Our Equipment & Installations</title>
-  <meta name="description" content="Browse photos of M-Tek Fire & Safety Ltd equipment: fire extinguishers, hydrants, hose reels, PPE, CCTV, solar lighting and safety installations.">
+  <title>Gallery | M-Tek Fire &amp; Safety Ltd — Our Equipment & Installations</title>
+  <meta name="description" content="Browse photos of M-Tek Fire &amp; Safety Ltd equipment: fire extinguishers, hydrants, hose reels, PPE, CCTV, solar lighting and safety installations.">
   <link rel="icon" href="assets/img/favicon-32.png" sizes="32x32">
   <link rel="icon" href="assets/img/favicon-64.png" sizes="64x64">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css">
+  <script src="catalog-api.js" defer></script>
   <script src="site-content.js" defer></script>
+  <script src="gallery-catalog-sync.js" defer></script>
   <script src="script.js" defer></script>
 </head>
 <body>
@@ -19,7 +21,7 @@
   <header class="site-header">
     <div class="container header-inner">
       <a href="index.html" class="brand">
-        <img src="assets/img/logo-256.png" alt="M-Tek Fire & Safety Ltd logo">
+        <img src="assets/img/logo-256.png" alt="M-Tek Fire &amp; Safety Ltd logo">
         <div class="brand-text">
           <span class="brand-name">M-TEK FIRE &amp; SAFETY LTD</span>
           <span class="brand-tagline" data-site-text="settings.tagline">Fire Safety · Security · Solar</span>
@@ -80,47 +82,48 @@
           <button type="button" class="chip" data-filter="security">Security</button>
           <button type="button" class="chip" data-filter="solar">Solar</button>
           <button type="button" class="chip" data-filter="install">Installations</button>
-          <button type="button" class="chip" data-filter="company">M-Tek Team &amp; Work</button>
+          <button type="button" class="chip" data-filter="company">M-Tek Fire &amp; Safety Ltd Team &amp; Work</button>
         </div>
 
+        <p class="gallery-sync-note">Published product photos sync from the M-Tek Fire &amp; Safety Ltd catalogue. Staff records and customer-site photos remain private unless separately approved for this public gallery.</p>
         <div class="gallery-grid" data-site-gallery>
-          <div class="gallery-item reveal" data-gallery-item data-categories="company install fire" data-caption="A M-Tek technician checks a wall-mounted fire extinguisher at a customer site" data-category="M-Tek Site Work">
-            <img src="assets/img/company/mtek-technician-inspecting-extinguisher.jpeg" alt="M-Tek technician inspecting a wall-mounted extinguisher" loading="lazy">
+          <div class="gallery-item reveal" data-gallery-item data-categories="company install fire" data-caption="A M-Tek Fire &amp; Safety Ltd technician checks a wall-mounted fire extinguisher at a customer site" data-category="M-Tek Fire &amp; Safety Ltd Site Work">
+            <img src="assets/img/company/mtek-technician-inspecting-extinguisher.jpeg" alt="M-Tek Fire &amp; Safety Ltd technician inspecting a wall-mounted extinguisher" loading="lazy">
             <span class="gallery-zoom"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35M11 8v6M8 11h6"/></svg></span>
-            <div class="gallery-overlay"><span>M-Tek Site Work</span><h3>Installation</h3></div>
+            <div class="gallery-overlay"><span>M-Tek Fire &amp; Safety Ltd Site Work</span><h3>Installation</h3></div>
           </div>
-          <div class="gallery-item reveal" data-gallery-item data-categories="company" data-caption="M-Tek Fire &amp; Safety team and participants at a safety seminar" data-category="Company Events">
-            <img src="assets/img/company/mtek-fire-safety-seminar.jpeg" alt="M-Tek Fire & Safety team at a safety seminar" loading="lazy">
+          <div class="gallery-item reveal" data-gallery-item data-categories="company" data-caption="M-Tek Fire &amp; Safety Ltd team and participants at a safety seminar" data-category="Company Events">
+            <img src="assets/img/company/mtek-fire-safety-seminar.jpeg" alt="M-Tek Fire &amp; Safety Ltd team at a safety seminar" loading="lazy">
             <span class="gallery-zoom"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35M11 8v6M8 11h6"/></svg></span>
             <div class="gallery-overlay"><span>Company Events</span><h3>Seminar</h3></div>
           </div>
-          <div class="gallery-item reveal" data-gallery-item data-categories="company" data-caption="M-Tek representative alongside a uniformed partner at a company event" data-category="Company Events">
-            <img src="assets/img/company/mtek-partner-handover.jpg" alt="M-Tek representative with a uniformed partner" loading="lazy">
+          <div class="gallery-item reveal" data-gallery-item data-categories="company" data-caption="M-Tek Fire &amp; Safety Ltd representative alongside a uniformed partner at a company event" data-category="Company Events">
+            <img src="assets/img/company/mtek-partner-handover.jpg" alt="M-Tek Fire &amp; Safety Ltd representative with a uniformed partner" loading="lazy">
             <span class="gallery-zoom"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35M11 8v6M8 11h6"/></svg></span>
             <div class="gallery-overlay"><span>Company Events</span><h3>Partner Event</h3></div>
           </div>
-          <div class="gallery-item reveal" data-gallery-item data-categories="company" data-caption="M-Tek presenter speaking at a safety seminar" data-category="Training &amp; Seminars">
-            <img src="assets/img/company/mtek-safety-seminar-speaker.jpg" alt="M-Tek safety seminar speaker at a lectern" loading="lazy">
+          <div class="gallery-item reveal" data-gallery-item data-categories="company" data-caption="M-Tek Fire &amp; Safety Ltd presenter speaking at a safety seminar" data-category="Training &amp; Seminars">
+            <img src="assets/img/company/mtek-safety-seminar-speaker.jpg" alt="M-Tek Fire &amp; Safety Ltd safety seminar speaker at a lectern" loading="lazy">
             <span class="gallery-zoom"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35M11 8v6M8 11h6"/></svg></span>
             <div class="gallery-overlay"><span>Training &amp; Seminars</span><h3>Seminar</h3></div>
           </div>
-          <div class="gallery-item reveal" data-gallery-item data-categories="company install fire" data-caption="M-Tek trainer demonstrates fire extinguisher use during a safety session" data-category="Training &amp; Seminars">
-            <img src="assets/img/company/mtek-extinguisher-training.jpg" alt="M-Tek trainer demonstrating extinguisher use" loading="lazy">
+          <div class="gallery-item reveal" data-gallery-item data-categories="company install fire" data-caption="M-Tek Fire &amp; Safety Ltd trainer demonstrates fire extinguisher use during a safety session" data-category="Training &amp; Seminars">
+            <img src="assets/img/company/mtek-extinguisher-training.jpg" alt="M-Tek Fire &amp; Safety Ltd trainer demonstrating extinguisher use" loading="lazy">
             <span class="gallery-zoom"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35M11 8v6M8 11h6"/></svg></span>
             <div class="gallery-overlay"><span>Training &amp; Seminars</span><h3>Training</h3></div>
           </div>
-          <div class="gallery-item reveal" data-gallery-item data-categories="company" data-caption="Participants gathered at an M-Tek safety training event" data-category="Training &amp; Seminars">
-            <img src="assets/img/company/mtek-outdoor-training.jpg" alt="Participants at an M-Tek outdoor safety event" loading="lazy">
+          <div class="gallery-item reveal" data-gallery-item data-categories="company" data-caption="Participants gathered at an M-Tek Fire &amp; Safety Ltd safety training event" data-category="Training &amp; Seminars">
+            <img src="assets/img/company/mtek-outdoor-training.jpg" alt="Participants at an M-Tek Fire &amp; Safety Ltd outdoor safety event" loading="lazy">
             <span class="gallery-zoom"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35M11 8v6M8 11h6"/></svg></span>
             <div class="gallery-overlay"><span>Training &amp; Seminars</span><h3>Training</h3></div>
           </div>
-          <div class="gallery-item reveal" data-gallery-item data-categories="company fire" data-caption="M-Tek branded fire extinguisher photographed on the company premises" data-category="M-Tek Equipment">
-            <img src="assets/img/company/mtek-branded-extinguisher.webp" alt="M-Tek branded 12kg ABC powder fire extinguisher" loading="lazy">
+          <div class="gallery-item reveal" data-gallery-item data-categories="company fire" data-caption="M-Tek Fire &amp; Safety Ltd branded fire extinguisher photographed on the company premises" data-category="M-Tek Fire &amp; Safety Ltd Equipment">
+            <img src="assets/img/company/mtek-branded-extinguisher.jpg" alt="M-Tek Fire &amp; Safety Ltd branded 12kg ABC powder fire extinguisher" loading="lazy">
             <span class="gallery-zoom"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35M11 8v6M8 11h6"/></svg></span>
-            <div class="gallery-overlay"><span>M-Tek Equipment</span><h3>Equipment</h3></div>
+            <div class="gallery-overlay"><span>M-Tek Fire &amp; Safety Ltd Equipment</span><h3>Equipment</h3></div>
           </div>
-          <div class="gallery-item reveal" data-gallery-item data-categories="company" data-caption="M-Tek representative and uniformed partner at a company event" data-category="Company Events">
-            <img src="assets/img/company/mtek-official-handover.webp" alt="M-Tek representative with a uniformed partner at a company event" loading="lazy">
+          <div class="gallery-item reveal" data-gallery-item data-categories="company" data-caption="M-Tek Fire &amp; Safety Ltd representative and uniformed partner at a company event" data-category="Company Events">
+            <img src="assets/img/company/mtek-official-handover.webp" alt="M-Tek Fire &amp; Safety Ltd representative with a uniformed partner at a company event" loading="lazy">
             <span class="gallery-zoom"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35M11 8v6M8 11h6"/></svg></span>
             <div class="gallery-overlay"><span>Company Events</span><h3>Partner Event</h3></div>
           </div>
@@ -129,10 +132,10 @@
             <span class="gallery-zoom"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35M11 8v6M8 11h6"/></svg></span>
             <div class="gallery-overlay"><span>Fire Equipment</span><h3>50kg DCP Extinguisher</h3></div>
           </div>
-          <div class="gallery-item reveal" data-gallery-item data-categories="company fire" data-caption="M-Tek branded fire extinguisher on company premises" data-category="M-Tek Equipment">
-            <img src="assets/img/company/mtek-branded-extinguisher.webp" alt="M-Tek branded fire extinguisher" loading="lazy">
+          <div class="gallery-item reveal" data-gallery-item data-categories="company fire" data-caption="M-Tek Fire &amp; Safety Ltd branded fire extinguisher on company premises" data-category="M-Tek Fire &amp; Safety Ltd Equipment">
+            <img src="assets/img/company/mtek-branded-extinguisher.jpg" alt="M-Tek Fire &amp; Safety Ltd branded fire extinguisher" loading="lazy">
             <span class="gallery-zoom"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35M11 8v6M8 11h6"/></svg></span>
-            <div class="gallery-overlay"><span>M-Tek Equipment</span><h3>M-Tek Branded Extinguisher</h3></div>
+            <div class="gallery-overlay"><span>M-Tek Fire &amp; Safety Ltd Equipment</span><h3>M-Tek Fire &amp; Safety Ltd Branded Extinguisher</h3></div>
           </div>
           <div class="gallery-item reveal" data-gallery-item data-categories="fire" data-caption="Automatic fire ball extinguisher" data-category="Fire Equipment">
             <img src="assets/products/Auto Fire Ball.jpg" alt="Automatic fire ball extinguisher" loading="lazy">
@@ -310,7 +313,7 @@
   <footer class="site-footer">
     <div class="container footer-grid">
       <div>
-        <img src="assets/img/logo-256.png" class="footer-brand-img" alt="M-Tek Fire & Safety Ltd logo">
+        <img src="assets/img/logo-256.png" class="footer-brand-img" alt="M-Tek Fire &amp; Safety Ltd logo">
         <p>Certified fire safety, security &amp; solar equipment supplier in Kaduna, Nigeria — sales, installation, refilling, maintenance, consultancy and training since 2012.</p>
         <div class="footer-social">
           <a data-site-social="facebook" href="https://www.facebook.com/MtekFireLtd" target="_blank" rel="noopener noreferrer" class="social-link social-facebook">

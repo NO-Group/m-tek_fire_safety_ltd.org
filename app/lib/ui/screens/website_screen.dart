@@ -52,8 +52,16 @@ class _WebsiteScreenState extends State<WebsiteScreen> {
     try {
       final content = await AppStore.instance.loadWebsiteContent();
       if (!mounted) return;
+      final draft = _copyMap(content);
+      final gallery = _items(draft, 'gallery');
+      for (final item in gallery) {
+        for (final key in ['title', 'description', 'category', 'imageAlt']) {
+          if (item[key] is String) item[key] = _fullCompanyName(item[key] as String);
+        }
+      }
+      draft['gallery'] = gallery;
       setState(() {
-        _content = _copyMap(content);
+        _content = draft;
         _loading = false;
         _loadFailed = false;
       });
@@ -70,6 +78,10 @@ class _WebsiteScreenState extends State<WebsiteScreen> {
 
   static Map<String, dynamic> _copyMap(Map<String, dynamic> input) =>
       (jsonDecode(jsonEncode(input)) as Map).cast<String, dynamic>();
+
+  static String _fullCompanyName(String value) => value
+      .replaceAll(RegExp(r'M-Tek Fire & Safety(?! Ltd)'), 'M-Tek Fire & Safety Ltd')
+      .replaceAll(RegExp(r'M-Tek(?! Fire & Safety Ltd)'), 'M-Tek Fire & Safety Ltd');
 
   static List<Map<String, dynamic>> _items(Map<String, dynamic> content, String key) =>
       ((content[key] as List?) ?? const []).whereType<Map>()
@@ -345,7 +357,7 @@ class _WebsiteScreenState extends State<WebsiteScreen> {
         padding: const EdgeInsets.fromLTRB(20, 12, 20, 8),
         child: Row(children: [
           Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text('Website manager', style: Theme.of(context).textTheme.headlineSmall),
+            Text('M-Tek Fire & Safety Ltd website manager', style: Theme.of(context).textTheme.headlineSmall),
             const SizedBox(height: 3),
             Text('Edit public site content from the app. Stock counts and staff records stay private.',
               style: Theme.of(context).textTheme.bodySmall),
@@ -368,7 +380,12 @@ class _WebsiteScreenState extends State<WebsiteScreen> {
         _fields('settings', title: 'Company and contact details', help: 'These details are reused for phone, WhatsApp, email, address and social links across the public website.'),
         _fields('pages', title: 'Page copy', help: 'Edit the public page headings, descriptions and calls to action without editing website source files.'),
         _listModule('services', title: 'Website services', addLabel: 'Add service', help: 'Manage the services shown on the public Services page.'),
-        _listModule('gallery', title: 'Website gallery', addLabel: 'Add image', help: 'Changes stay in this draft until you publish. Image uploads are public assets; captions and alt text are editable.'),
+        _listModule(
+          'gallery',
+          title: 'M-Tek Fire & Safety Ltd public Gallery',
+          addLabel: 'Add image',
+          help: 'Changes stay in this draft until you publish. Published product photos also sync automatically from the public catalogue. Staff records, stock counts, and customer-site photos are never copied from the app Gallery.',
+        ),
         _listModule('faqs', title: 'Website FAQs', addLabel: 'Add FAQ', help: 'Edit the questions and answers shown on the public Contact page.'),
       ])),
     ]));
