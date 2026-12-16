@@ -51,7 +51,7 @@ class _FriendlyError extends StatelessWidget {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: const [
-                Icon(Icons.error_outline, size: 40, color: Mtek.gold500),
+                Icon(Icons.error_outline, size: 40, color: Mtek.danger),
                 SizedBox(height: 12),
                 Text('Something went wrong here.',
                     style: TextStyle(fontWeight: FontWeight.w700, fontSize: 16)),

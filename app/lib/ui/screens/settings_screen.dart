@@ -74,14 +74,14 @@ class _SettingsScreenState extends State<SettingsScreen> {
             ListTile(
               leading: const Icon(Icons.lock_outline),
               title: const Text('Change password'),
-              trailing: const Icon(Icons.chevron_right, color: Mtek.gray400),
+              trailing: Icon(Icons.chevron_right, color: Theme.of(context).colorScheme.onSurfaceVariant),
               onTap: () => _changePassword(context),
             ),
             ListTile(
               leading: const Icon(Icons.restore_outlined),
               title: const Text('Recovery'),
               subtitle: const Text('Reset your password or recovery string'),
-              trailing: const Icon(Icons.chevron_right, color: Mtek.gray400),
+              trailing: Icon(Icons.chevron_right, color: Theme.of(context).colorScheme.onSurfaceVariant),
               onTap: () => Navigator.push(
                   context, MaterialPageRoute(builder: (_) => const RecoveryScreen())),
             ),

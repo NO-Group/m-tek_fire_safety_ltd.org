@@ -187,6 +187,7 @@ class StatCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final color = accent ?? Mtek.brand600;
+    final foregroundAccent = color == Mtek.gold500 ? Mtek.gold600 : color;
     return Card(
       child: Padding(
         padding: const EdgeInsets.all(18),
@@ -202,7 +203,7 @@ class StatCard extends StatelessWidget {
                     color: color.withValues(alpha: .12),
                     borderRadius: BorderRadius.circular(11),
                   ),
-                  child: Icon(icon, size: 20, color: color),
+                  child: Icon(icon, size: 20, color: foregroundAccent),
                 ),
                 const SizedBox(width: 10),
                 Expanded(
@@ -223,7 +224,7 @@ class StatCard extends StatelessWidget {
                   Container(
                     width: 6,
                     height: 6,
-                    decoration: BoxDecoration(color: color, shape: BoxShape.circle),
+                    decoration: BoxDecoration(color: foregroundAccent, shape: BoxShape.circle),
                   ),
                   const SizedBox(width: 7),
                   Expanded(
@@ -416,11 +417,11 @@ class SearchField extends StatelessWidget {
     return TextField(
       controller: controller,
       decoration: InputDecoration(
-        prefixIcon: const Icon(Icons.search, color: Mtek.gray400),
+        prefixIcon: Icon(Icons.search, color: Theme.of(context).colorScheme.onSurfaceVariant),
         hintText: hint,
         suffixIcon: controller != null
             ? IconButton(
-                icon: const Icon(Icons.close, size: 18, color: Mtek.gray400),
+                icon: Icon(Icons.close, size: 18, color: Theme.of(context).colorScheme.onSurfaceVariant),
                 onPressed: () {
                   controller!.clear();
                   onChanged('');

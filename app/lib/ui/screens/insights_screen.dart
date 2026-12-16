@@ -130,7 +130,13 @@ class InsightsScreen extends StatelessWidget {
                                       return PieChartSectionData(
                                         value: e.value.toDouble(),
                                         title: '$pct%',
-                                        titleStyle: const TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: Colors.white),
+                                        titleStyle: TextStyle(
+                                          fontSize: 11,
+                                          fontWeight: FontWeight.w700,
+                                          color: e.key == ProductCategory.safety || e.key == ProductCategory.automation
+                                              ? Mtek.navy900
+                                              : Colors.white,
+                                        ),
                                         color: _catColor(e.key),
                                         radius: 56,
                                       );
@@ -223,7 +229,7 @@ class InsightsScreen extends StatelessWidget {
 
   Color _catColor(ProductCategory c) => switch (c) {
         ProductCategory.fire => Mtek.brand600,
-        ProductCategory.safety => Mtek.gold500,
+        ProductCategory.safety => Mtek.gold600,
         ProductCategory.security => Mtek.navy700,
         ProductCategory.solar => Mtek.success,
         ProductCategory.automation => Mtek.brand300,

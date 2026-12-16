@@ -56,7 +56,7 @@
   --shadow-lg: 0 28px 60px -20px rgba(2, 6, 23, 0.28);
   --shadow-brand: 0 14px 34px -12px rgba(200, 16, 46, 0.5);
 
-  --grad-brand: linear-gradient(135deg, var(--brand-400) 0%, var(--brand-600) 55%, var(--brand-700) 100%);
+  --grad-brand: linear-gradient(135deg, var(--brand-500) 0%, var(--brand-600) 55%, var(--brand-700) 100%);
   --grad-navy: linear-gradient(160deg, var(--navy-900) 0%, var(--navy-800) 60%, var(--navy-700) 100%);
   --grad-gold: linear-gradient(135deg, var(--gold-400), var(--gold-500));
 
@@ -238,10 +238,10 @@ input, select, textarea { font-family: inherit; font-size: 0.95rem; }
 
 .btn-whatsapp {
   background: #25d366;
-  color: #fff;
+  color: #063b20;
   box-shadow: 0 14px 30px -12px rgba(37, 211, 102, 0.55);
 }
-.btn-whatsapp:hover { background: #1fb857; color: #fff; transform: translateY(-2px); }
+.btn-whatsapp:hover { background: #1fb857; color: #063b20; transform: translateY(-2px); }
 
 .btn-lg { padding: 1.05rem 2.3rem; font-size: 1.02rem; }
 .btn-sm { padding: 0.6rem 1.15rem; font-size: 0.86rem; }
@@ -1685,7 +1685,7 @@ input, select, textarea { font-family: inherit; font-size: 0.95rem; }
   align-items: center;
   gap: 0.55rem;
   background: #25d366;
-  color: #fff;
+  color: #063b20;
   font-family: var(--font-display);
   font-weight: 700;
   font-size: 0.9rem;
@@ -1696,7 +1696,7 @@ input, select, textarea { font-family: inherit; font-size: 0.95rem; }
   transition: transform 0.25s ease, box-shadow 0.25s ease, background 0.25s ease;
 }
 .whatsapp-btn svg { width: 22px; height: 22px; }
-.whatsapp-btn:hover { background: #1fb857; transform: translateY(-3px); box-shadow: 0 24px 50px -14px rgba(37, 211, 102, 0.8); color: #fff; }
+.whatsapp-btn:hover { background: #1fb857; transform: translateY(-3px); box-shadow: 0 24px 50px -14px rgba(37, 211, 102, 0.8); color: #063b20; }
 .whatsapp-btn::before {
   content: "";
   position: absolute;

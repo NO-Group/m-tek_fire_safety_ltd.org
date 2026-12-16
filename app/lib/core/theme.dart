@@ -275,7 +275,7 @@ ThemeData mtekLightTheme() {
       ),
       iconTheme: WidgetStateProperty.resolveWith(
         (states) => IconThemeData(
-          color: states.contains(WidgetState.selected) ? Mtek.brand600 : Mtek.gray400,
+          color: states.contains(WidgetState.selected) ? Mtek.brand600 : Mtek.gray500,
         ),
       ),
     ),

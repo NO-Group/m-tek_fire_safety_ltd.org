@@ -228,7 +228,7 @@ class _SummaryScreenState extends State<SummaryScreen> {
                                     value: max == 0 ? 0 : e.value.value / max,
                                     minHeight: 8,
                                     backgroundColor: Mtek.gray100,
-                                    color: Mtek.gold500,
+                                    color: Mtek.gold600,
                                   ),
                                 ),
                               ],
