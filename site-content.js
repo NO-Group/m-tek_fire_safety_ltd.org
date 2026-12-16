@@ -8,7 +8,12 @@
   const get = (object, path) => path.split(".").reduce((value, key) => value && value[key], object);
   const replaceLiteral = (source, before, after) => before ? source.split(before).join(after) : source;
   const safeUrl = (value, allowLocal = true) => {
-    const candidate = text(value).trim();
+    let candidate = text(value).trim();
+    // Migrate previously published CMS snapshots that still reference the
+    // retired WebP asset. The website now ships the equivalent JPG instead.
+    if (candidate === "assets/img/company/mtek-branded-extinguisher.webp") {
+      candidate = "assets/img/company/mtek-branded-extinguisher.jpg";
+    }
     if (allowLocal && candidate.startsWith("assets/")) return candidate;
     try {
       const url = new URL(candidate);

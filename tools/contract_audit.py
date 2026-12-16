@@ -315,8 +315,13 @@ check('verify-supabase.js requires all four health markers',
 check('build workflow is triggered by app/ and ci/ changes',
       "paths: ['app/**', 'ci/**', '.github/workflows/build-mfsl.yml']" in read('.github/workflows/build-mfsl.yml'))
 site_defaults = read('website-content.defaults.json')
-check('app and website share the same baseline CMS document',
-      bool(site_defaults) and site_defaults == read('app/assets/website/website-content.defaults.json'))
+check('app and website share the JPG CMS baseline and legacy WebP image references migrate safely',
+      bool(site_defaults)
+      and site_defaults == read('app/assets/website/website-content.defaults.json')
+      and 'assets/img/company/mtek-branded-extinguisher.jpg' in site_defaults
+      and 'assets/img/company/mtek-branded-extinguisher.webp' not in site_defaults
+      and 'candidate === "assets/img/company/mtek-branded-extinguisher.webp"' in read('site-content.js')
+      and 'candidate = "assets/img/company/mtek-branded-extinguisher.jpg"' in read('site-content.js'))
 check('CMS writer is CEO/Admin-only and public content has a dedicated read endpoint',
       "requireRole(user, ['ceo', 'admin'], 'publish website content')" in idx
       and "case 'GET /api/website/content'" in idx
