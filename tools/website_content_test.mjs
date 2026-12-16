@@ -44,43 +44,27 @@ try {
   assert.equal(JSON.stringify(website).includes('Private staff'), false);
   assert.equal(JSON.stringify(website).includes('qty_on_hand'), false);
 
-  const privateProduct = {
-    _id: 'p-1', name: 'Extinguisher', brand: 'M-Tek', category: 'fire',
-    selling_price: 125000, cost_price: 80000, qty_on_hand: 9, reorder_level: 2,
-    image_urls: ['https://images.example.test/extinguisher.jpg', 'https://images.example.test/extinguisher-side.jpg', 'http://unsafe.example.test/private.jpg'], description: 'ABC extinguisher',
-    featured: true, is_published: true,
+  const storefrontProduct = {
+    id: 'p-1', name: 'Extinguisher', brand: 'M-Tek', category: 'Fire',
+    price: 125000, images: ['https://images.example.test/extinguisher.jpg', 'https://images.example.test/extinguisher-side.jpg'],
+    image: 'https://images.example.test/extinguisher.jpg', description: 'ABC extinguisher', featured: true,
   };
+  const productPayload = { products: [storefrontProduct] };
   globalThis.fetch = async (url, options) => {
-    assert.equal(new URL(url).searchParams.get('collection'), 'eq.products');
+    assert.equal(url, 'https://kshuadjcflwlidupnqly.supabase.co/functions/v1/data-api/api/public/catalog');
+    assert.equal(options.method, 'GET');
     assert.equal(options.cache, 'no-store');
-    return new Response(JSON.stringify([
-      { id: 'p-1', doc: privateProduct },
-      { id: 'p-2', doc: { ...privateProduct, _id: 'p-2', name: 'Hidden', is_published: false } },
-      { id: 'p-3', doc: { ...privateProduct, _id: 'p-3', name: 'Unpriced', selling_price: 0 } },
-      { id: 'p-4', doc: { ...privateProduct, _id: 'p-4', name: 'Many photos', image_urls: Array.from({ length: 12 }, (_, i) => `https://images.example.test/photo-${i}.jpg`) } },
-    ]), { status: 200, headers: { 'Content-Type': 'application/json' } });
+    assert.deepEqual(options.headers, { Accept: 'application/json' });
+    assert.equal('Authorization' in options.headers, false);
+    assert.equal('apikey' in options.headers, false);
+    return new Response(JSON.stringify(productPayload), {
+      status: 200, headers: { 'Content-Type': 'application/json' },
+    });
   };
-  const catalogueResponse = await catalogue.onRequestGet({ env: {
-    SUPABASE_URL: 'https://project.example.test', SUPABASE_SERVICE_ROLE_KEY: 'test-only',
-  } });
+  const catalogueResponse = await catalogue.onRequestGet();
   assert.equal(catalogueResponse.status, 200);
-  const productPayload = await catalogueResponse.json();
-  assert.equal(productPayload.products.length, 2);
-  assert.equal(productPayload.products[0].price, 125000);
-  assert.equal(productPayload.products[0].description, 'ABC extinguisher');
-  assert.equal(productPayload.products[0].featured, true);
-  assert.deepEqual(productPayload.products[0].images, [
-    'https://images.example.test/extinguisher.jpg',
-    'https://images.example.test/extinguisher-side.jpg',
-  ]);
-  assert.equal(productPayload.products[0].image, productPayload.products[0].images[0]);
-  assert.equal(productPayload.products[1].images.length, 10);
-  assert.equal(productPayload.products.some((product) => product.name === 'Unpriced'), false);
-  assert.deepEqual(Object.keys(productPayload.products[0]).sort(),
-    ['brand', 'category', 'description', 'featured', 'id', 'image', 'images', 'name', 'price']);
-  assert.equal(JSON.stringify(productPayload).includes('qty_on_hand'), false);
-  assert.equal(JSON.stringify(productPayload).includes('cost_price'), false);
-  assert.equal(JSON.stringify(productPayload).includes('reorder_level'), false);
+  assert.equal(catalogueResponse.headers.get('cache-control'), 'no-store, max-age=0');
+  assert.deepEqual(await catalogueResponse.json(), productPayload);
 
   globalThis.window = {};
   globalThis.document = { addEventListener() {}, querySelectorAll() { return []; } };
@@ -89,24 +73,31 @@ try {
     status: 200, headers: { 'Content-Type': 'application/json' },
   });
   const normalizedProducts = await globalThis.window.MTEK_CATALOG_API.load();
-  assert.deepEqual(normalizedProducts[0].images, productPayload.products[0].images);
-  assert.equal(normalizedProducts[0].image, productPayload.products[0].image);
-  assert.equal(normalizedProducts[1].images.length, 10);
-
-  const unsafe = await site.onRequestGet({ env: { SUPABASE_URL: 'http://insecure.test', SUPABASE_SERVICE_ROLE_KEY: 'test-only' } });
-  assert.equal(unsafe.status, 503);
-  assert.equal((await unsafe.json()).error, 'site_content_unavailable');
+  assert.deepEqual(normalizedProducts[0].images, storefrontProduct.images);
+  assert.equal(normalizedProducts[0].image, storefrontProduct.image);
 
   globalThis.fetch = async () => new Response('backend failure', { status: 502 });
-  const upstreamFailure = await site.onRequestGet({ env: {
+  const upstreamFailure = await catalogue.onRequestGet();
+  assert.equal(upstreamFailure.status, 503);
+  assert.equal((await upstreamFailure.json()).error, 'catalog_unavailable');
+
+  globalThis.fetch = async () => new Response(JSON.stringify({ products: 'invalid' }), { status: 200 });
+  const invalidPayload = await catalogue.onRequestGet();
+  assert.equal(invalidPayload.status, 503);
+  assert.equal((await invalidPayload.json()).error, 'catalog_unavailable');
+
+  globalThis.fetch = async () => { throw new Error('network unreachable'); };
+  const networkFailure = await catalogue.onRequestGet();
+  assert.equal(networkFailure.status, 503);
+  assert.equal((await networkFailure.json()).error, 'catalog_unavailable');
+
+  globalThis.fetch = async () => new Response('backend failure', { status: 502 });
+  const websiteUpstreamFailure = await site.onRequestGet({ env: {
     SUPABASE_URL: 'https://project.example.test', SUPABASE_SERVICE_ROLE_KEY: 'test-only',
   } });
-  assert.equal(upstreamFailure.status, 503);
-  assert.equal((await upstreamFailure.json()).error, 'site_content_unavailable');
-
-  const missingConfig = await site.onRequestGet({ env: { SUPABASE_URL: 'https://project.example.test' } });
-  assert.equal(missingConfig.status, 503);
-  console.log('Website feed privacy, multi-photo catalogue, and backend failure tests passed');
+  assert.equal(websiteUpstreamFailure.status, 503);
+  assert.equal((await websiteUpstreamFailure.json()).error, 'site_content_unavailable');
+  console.log('Website content feed and shared Supabase catalogue proxy tests passed');
 } finally {
   globalThis.fetch = originalFetch;
   if (originalWindow === undefined) delete globalThis.window;

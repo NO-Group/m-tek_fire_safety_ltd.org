@@ -17,7 +17,7 @@ void main() {
   group('AppUpdateInfo.fromHealth', () {
     const health = <String, dynamic>{
       'ok': true,
-      'version': '2026-09-19-office-suite1',
+      'version': '2026-12-13-public-catalog1',
       'storage': 'supabase-postgres',
       'app_version': '0.4.0+7',
       'app_build': 7,

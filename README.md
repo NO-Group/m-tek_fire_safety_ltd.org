@@ -30,14 +30,11 @@ The public site reads the last published CMS snapshot from the protected `websit
 
 `products.js` remains only as a legacy reference for the existing image-audit helper. The public Shop no longer loads it for product data or prices. Make catalogue, price, inventory, gallery, service, and public-copy changes in the company app.
 
-### Cloudflare Pages configuration
+### Website-to-Supabase connection
 
-The public website and `functions/` directory are deployed on Cloudflare Pages. Configure these server-side variables in the Pages project:
+The app writes product records to the Supabase-backed `products` collection through the authenticated `data-api`. The public Shop reads that **same collection through the same data-api**, using `GET /api/public/catalog`. That endpoint is read-only and returns an allowlisted storefront projection; the app remains the only product editor. Published records with a positive selling price appear publicly. Cost, quantity, reorder levels, and internal records are never returned.
 
-- `SUPABASE_URL` — the Supabase project URL
-- `SUPABASE_SERVICE_ROLE_KEY` — stored as a Cloudflare secret, never as a browser/public variable
-
-The key is used only inside `functions/api/catalog.js`. If the settings are missing or Supabase is unavailable, the site reports a catalogue error rather than reverting to stale website prices.
+Cloudflare Pages keeps the Shop's same-origin `/api/catalog` URL as a thin proxy to the Supabase public catalogue route. Product reads do not require a Supabase service-role key in Cloudflare, and Pages no longer maintains a second query against the database table. The separate website-content endpoint may still use the existing server-side Supabase variables; those must remain secrets and must never be exposed to browser code. If the data-api catalogue route is unavailable, the Shop reports an error rather than showing stale website prices.
 
 ## The Office app
 

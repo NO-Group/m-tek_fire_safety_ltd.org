@@ -47,6 +47,17 @@
       "guarded": true
     },
     {
+      "route": "GET /api/public/catalog",
+      "auth": "public",
+      "role": "any",
+      "keys": [
+        "products"
+      ],
+      "probe": "get",
+      "writes": false,
+      "guarded": false
+    },
+    {
       "route": "GET /api/me",
       "auth": "jwt",
       "role": "any",

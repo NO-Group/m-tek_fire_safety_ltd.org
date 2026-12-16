@@ -39,7 +39,7 @@ jobs:
           # 53 offline assertions cover every Mongo operator the route
           # handlers use, plus the atomic serial allocator. No DB needed.
           node --experimental-strip-types tools/pg_shim_test.mjs
-          # Exhaustive cross-reference gate: the 52-route contract, client
+          # Exhaustive cross-reference gate: the 53-route contract, client
           # paths, response keys, collections, SQL RPCs/grants, operators,
           # versions, dart-defines and CI gates. Fails on ANY drift.
           python3 tools/contract_audit.py
@@ -106,7 +106,7 @@ jobs:
       - name: Verify live bundle version
         run: |
           set -euo pipefail
-          WANT='2026-09-19-office-suite1'
+          WANT='2026-12-13-public-catalog1'
           BODY=""
           for i in $(seq 1 40); do
             CODE=$(curl -s -o /tmp/h.json -w '%{http_code}' -A 'mtek-ci-check' "https://${SUPABASE_PROJECT_ID}.supabase.co/functions/v1/data-api/health?deep=1&full=1&poll=${GITHUB_RUN_ID}-$i" || true)
@@ -121,9 +121,9 @@ jobs:
           echo "final /health: $BODY"
           echo "$BODY" | grep -q '"ok":true' || { echo "::error::/health never returned ok:true — last body: ${BODY:0:120}"; exit 1; }
           echo "$BODY" | grep -q "\"version\":\"$WANT\"" || { echo "::error::live bundle version is NOT $WANT — last body: ${BODY:0:120}"; exit 1; }
-          # The version marker is unchanged by the Supabase-only migration,
-          # so also require the new storage marker. This stops a stale
-          # MongoDB bundle from ever passing verification again.
+          # Require the Postgres storage marker as well as the bundle version.
+          # This stops an old MongoDB bundle from passing verification even if
+          # a version value is accidentally reused.
           echo "$BODY" | grep -q '"storage":"supabase-postgres"' || { echo "::error::live bundle is still the MongoDB build — last body: ${BODY:0:120}"; exit 1; }
           # Prove the authoritative server serial allocator is callable, so
           # documents can never fall back to a device/local serial.
@@ -196,12 +196,20 @@ jobs:
             || fail "GET /api/me failed: ${ME:0:300}"
           record "GET /api/me OK (role ceo - exercises every management route)"
 
-          UP=$(post /api/products/upsert "$(jq -nc --arg m "$MARK" '{products:[{id:$m,name:("CI Smoke " + $m),cost_price:1,selling_price:2,qty_on_hand:3,reorder_level:0,unit:"unit"}]}')")
-          echo "$UP" | jq -e '.ok == true and .upserted == 1' >/dev/null || fail "products/upsert failed: ${UP:0:300}"
+          UP=$(post /api/products/upsert "$(jq -nc --arg m "$MARK" '{products:[{id:$m,name:("CI Smoke " + $m),cost_price:1,selling_price:2,qty_on_hand:3,reorder_level:0,unit:"unit",description:"catalogue round-trip",is_published:true},{id:($m+"-HIDDEN"),name:("CI Hidden " + $m),cost_price:1,selling_price:2,qty_on_hand:4,reorder_level:1,unit:"unit",is_published:false}]}')")
+          echo "$UP" | jq -e '.ok == true and .upserted == 2' >/dev/null || fail "products/upsert failed: ${UP:0:300}"
           PRODS=$(get /api/products)
           echo "$PRODS" | jq -e --arg m "$MARK" 'any(.products[]; ._id == $m)' >/dev/null \
             || fail "product not readable back: ${PRODS:0:400}"
-          record "POST /api/products/upsert + GET /api/products OK"
+          # The website's no-token route must read the same rows, expose the
+          # published priced item, omit the hidden one, and never expose stock.
+          PUBLIC=$(curl -sS "$API/api/public/catalog")
+          echo "$PUBLIC" | jq -e --arg m "$MARK" --arg hidden "$MARK-HIDDEN" \
+            'any(.products[]; .id == $m and .price == 2 and .description == "catalogue round-trip")
+             and all(.products[]; .id != $hidden)
+             and all(.products[]; (has("cost_price") | not) and (has("qty_on_hand") | not) and (has("reorder_level") | not))' >/dev/null \
+            || fail "public catalogue did not safely read the app product write: ${PUBLIC:0:500}"
+          record "POST /api/products/upsert -> authenticated app read + anonymous public Shop read OK"
 
           # Idempotent invoice payment: ApiClient replays a POST once after a
           # 401/token refresh, so a replay must NOT charge the invoice twice.

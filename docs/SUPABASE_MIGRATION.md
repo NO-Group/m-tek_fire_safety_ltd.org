@@ -303,7 +303,7 @@ gates still pass.
 |---|---|
 | MongoDB / Atlas dependency anywhere in the repo | **removed** (CI asserts it stays gone) |
 | Supabase Postgres schema + atomic serial function | **provisioned and verified** |
-| All 50 `/api/...` routes + JSON shapes (45 switch + 5 public auth) | **unchanged** |
+| All 53 `/api/...` routes + JSON shapes (47 authenticated + 6 public) | **current contract** |
 | Real Postgres insert / read / update / filter / delete / paged read / atomic upsert | **verified live** (`storage_roundtrip:"ok"`) |
 | Server-issued document serials (no offline serials) | **verified live** (`serial_rpc:"ok"`) |
 | Supabase Auth / JWT gate | **verified live** |
@@ -494,10 +494,10 @@ a build-failing gate. Nothing can drift silently again.
 
 | Surface | Count | Where it is listed |
 | --- | --- | --- |
-| HTTP routes (method + path) | **50** (16 GET, 34 POST) | `tools/api_contract.json` |
-| Client `/api` literals | **39** | scanned from `app/lib/**/*.dart` |
-| Contract response keys for GET routes | **16 routes** | manifest `keys` |
-| Logical collections (`coll.X()`) | **20** = `STORAGE_COLLECTIONS` | `index.ts` |
+| HTTP routes (method + path) | **53** (18 GET, 35 POST) | `tools/api_contract.json` |
+| Client `/api` literals | **40** | scanned from `app/lib/**/*.dart` |
+| Contract response keys for GET routes | **18 routes** | manifest `keys` |
+| Logical collections (`coll.X()`) | **21** = `STORAGE_COLLECTIONS` | `index.ts` |
 | PostgREST SQL RPCs | **5** (+ `mtek_table_counts`, SQL-only) | migration SQL |
 | `$` operators used by route handlers | **18** | `index.ts` / shim harness |
 | Authoritative serial books | **8** | `BOOK_TYPES` |
@@ -506,10 +506,10 @@ a build-failing gate. Nothing can drift silently again.
 
 ### The permanent gate
 
-`tools/contract_audit.py` (stdlib only, no dependencies) performs **41 checks**,
+`tools/contract_audit.py` (stdlib only, no dependencies) performs **50 checks**,
 each of which fails the build on any mismatch:
 
-1. `tools/api_contract.json` equals the 50 routes actually declared in
+1. `tools/api_contract.json` equals the 53 routes actually declared in
    `index.ts` — no added, removed, duplicated or malformed route.
 2. Every GET route's declared response keys equal the server's real first-level
    `json({...})` keys (brace-aware parser, not a grep).
@@ -539,10 +539,10 @@ local gates (53 shim checks, static checks, session checks, website feed privacy
 
 ### The exhaustive live sweep
 
-The authenticated E2E step now dispatches **48 of the 52 manifest routes** with
+The authenticated E2E step now dispatches **49 of the 53 manifest routes** with
 a real JWT:
 
-- **17 GET routes** — read-only, each called (with its declared query params)
+- **18 GET routes** — read-only, each called (with its declared query params)
   and asserted to return valid JSON containing every declared key.
 - **31 POST routes** — sent `{}` and asserted to return valid JSON, never a 5xx,
   never `Unknown API route`. A permanent gate proves **every dispatched probe is
@@ -625,18 +625,18 @@ perfectly good deployment.
 Every probe row now carries a per-invocation `crypto.randomUUID()` nonce, the
 pagination assertion counts only that nonce's rows, and cleanup deletes only
 that nonce's rows. The gate has a dedicated check that locks this invariant in
-(41 checks). A concurrency-safe probe means overlapping health polls can no
+(50 checks). A concurrency-safe probe means overlapping health polls can no
 longer produce a false-negative deploy gate.
 
 ### What this proves — and what it cannot
 
-**Proven mechanically on every push:** all 50 routes exist and are named
+**Proven mechanically on every push:** all 53 routes exist and are named
 correctly; every client call has a server counterpart; every GET response has
 the keys the client expects; all 21 collections, 5 RPCs and their grants are
 consistent; every operator used is implemented; all 8 version markers agree;
 no Mongo dependency/env var remains; no unguarded write or fire-and-forget
 write exists; serials cannot be set by a client; the docs snapshot is current.
-**Proven live on every deploy:** 48 of 52 routes execute against real Supabase
+**Proven live on every deploy:** 49 of 53 routes execute against real Supabase
 Postgres without a 5xx or an unknown-route error; deep health, serial RPC,
 storage round-trip, payment idempotency, document issuance and cleanup.
 

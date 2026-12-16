@@ -5,7 +5,7 @@ This is the "no more surprises" gate. Instead of spot-checking a few paths,
 it enumerates the whole finite surface of the app and cross-checks every
 element against its counterpart:
 
-  * tools/api_contract.json  <-  the 50 HTTP routes declared in data-api
+  * tools/api_contract.json  <-  the 53 HTTP routes declared in data-api
   * every /api literal in the Dart client  <-  that contract
   * every response key a client relies on  <-  the server's json({...})
   * every coll.X() / collection('X')  <-  the coll map and STORAGE_COLLECTIONS
@@ -71,7 +71,7 @@ except Exception as e:
 
 check('contract file is readable and has schema v1',
       contract.get('schema') == 'mtek-api-contract-v1', contract.get('schema'))
-check('contract declares exactly 52 routes', len(routes) == 52, f'got {len(routes)}')
+check('contract declares exactly 53 routes', len(routes) == 53, f'got {len(routes)}')
 route_names = [r['route'] for r in routes]
 check('contract has no duplicate routes', len(set(route_names)) == len(route_names))
 check('every contract route is a real GET/POST /api path',
@@ -79,15 +79,15 @@ check('every contract route is a real GET/POST /api path',
 check('every contract route has an auth, role and probe classification',
       all(r.get('auth') in ('public', 'jwt') and r.get('role') and r.get('probe') in ('get', 'empty', 'skip')
           for r in routes))
-check('probes cover all 17 GET routes and skip exactly the 4 documented writers',
-      sum(1 for r in routes if r['probe'] == 'get') == 17 and
+check('probes cover all 18 GET routes and skip exactly the 4 documented writers',
+      sum(1 for r in routes if r['probe'] == 'get') == 18 and
       sum(1 for r in routes if r['probe'] == 'skip') == 4 and
       all(r.get('reason') for r in routes if r['probe'] == 'skip'))
 
 # ------------------------------------------------------- 2. server route set
 server_routes = {f'{m} {p}' for m, p in re.findall(
     r"^\s*(?:case\s+|if \(route === )'(GET|POST|PUT|DELETE|PATCH) (/api/[^']+)'", idx, re.M)}
-check('server declares exactly the 52 contract routes',
+check('server declares exactly the 53 contract routes',
       server_routes == set(route_names),
       f'only-in-code={sorted(server_routes - set(route_names))} '
       f'only-in-contract={sorted(set(route_names) - server_routes)}')
@@ -285,8 +285,8 @@ unguarded = [r['route'] for r in routes
              if r.get('writes') and not r.get('guarded') and r['probe'] != 'skip']
 check('every writing POST route validates input before writing (or is documented skip)',
       not unguarded, f'unguarded: {unguarded}')
-check('all 5 public auth routes are classified public',
-      sum(1 for r in routes if r['auth'] == 'public') == 5)
+check('all 6 public routes are classified public',
+      sum(1 for r in routes if r['auth'] == 'public') == 6)
 
 # -------------------------------------------------------------- 9. CI gates
 required_markers = [
@@ -332,17 +332,29 @@ check('website publishing requires the current revision and writes through compa
 check('website app carries backend revision through load and publish',
       "body['revision']" in store and "'expected_revision': _websiteContentRevision" in store
       and "['revision']" in store)
-check('public product feed excludes inventory, honors publish state and requires a selling price',
-      'if (doc.is_published === false) return null;' in read('functions/api/catalog.js')
-      and 'rawPrice <= 0' in read('functions/api/catalog.js')
-      and all(s not in read('functions/api/catalog.js') for s in ['qty_on_hand', 'cost_price', 'reorder_level']))
+catalog_projection_start = idx.find('function publicCatalogProduct(')
+catalog_projection_end = idx.find('\nasync function audit(', catalog_projection_start)
+catalog_projection = idx[catalog_projection_start:catalog_projection_end]
+catalog_route = bodies.get('GET /api/public/catalog', '')
+check('public catalogue reads the app products collection before JWT auth and returns only priced published listings',
+      "if (route === 'GET /api/public/catalog')" in idx
+      and idx.find("if (route === 'GET /api/public/catalog')") < idx.find('const user = await auth(req)')
+      and 'coll.products()' in catalog_route
+      and 'doc.is_published === false' in catalog_projection
+      and 'price <= 0' in catalog_projection
+      and all(s not in catalog_projection for s in ['cost_price', 'qty_on_hand', 'reorder_level'])
+      and all(s in catalog_projection for s in ['selling_price', 'image_urls', 'description', 'featured']))
+check('Cloudflare catalogue route only proxies the public data-api and needs no Supabase table credential',
+      '/functions/v1/data-api/api/public/catalog' in read('functions/api/catalog.js')
+      and 'SUPABASE_SERVICE_ROLE_KEY' not in read('functions/api/catalog.js')
+      and 'collection=eq.products' not in read('functions/api/catalog.js'))
 check('all app product photos flow to the public catalogue and Shop gallery',
-      'function publicImages(value)' in read('functions/api/catalog.js')
-      and 'images,' in read('functions/api/catalog.js')
+      'image_urls' in catalog_projection
+      and 'images,' in catalog_projection
       and 'product?.images' in read('catalog-api.js')
       and 'allowMultiple: true' in read('app/lib/ui/screens/stock_screen.dart')
       and 'final remaining = 10 - pickedImages.length' in read('app/lib/ui/screens/stock_screen.dart')
-      and 'slice(0, 10)' in read('functions/api/catalog.js')
+      and 'slice(0, 10)' in catalog_projection
       and 'function resolveImages(product)' in read('shop.js')
       and 'data-photo-index' in read('shop.js'))
 check('public website feed is field-allowlisted and app content is inserted as text',
