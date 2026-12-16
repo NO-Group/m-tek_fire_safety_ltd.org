@@ -222,6 +222,7 @@ class AppStore extends ChangeNotifier {
             method: PaymentMethod.values.firstWhere((t) => t.name == m['method'],
                 orElse: () => PaymentMethod.cash),
             reference: '${m['reference'] ?? ''}',
+            editHistory: (m['edit_history'] as List? ?? const []).whereType<Map>().map((h) => h.cast<String, dynamic>()).toList(),
           ));
         }
       }
@@ -239,7 +240,7 @@ class AppStore extends ChangeNotifier {
             amount: _asInt(m['amount']),
             method: PaymentMethod.values.firstWhere((t) => t.name == m['method'],
                 orElse: () => PaymentMethod.cash),
-            forDoc: '${m['source'] ?? ''}',
+            forDoc: '${m['sale_id'] ?? m['invoice_no'] ?? m['source'] ?? ''}',
             signedBy: '${m['issued_name'] ?? 'Admin'}',
             issuedBy: '${m['issued_name'] ?? 'Admin'}',
             customerSignature: '${m['customer_signature'] ?? ''}',
@@ -366,7 +367,7 @@ class AppStore extends ChangeNotifier {
               customer: _lookupCustomer(customers, m['customer_id'] as String?, '${m['customer_name'] ?? '—'}'),
               amount: _asInt(m['amount']),
               method: PaymentMethod.values.firstWhere((t) => t.name == m['method'], orElse: () => PaymentMethod.cash),
-              forDoc: '${m['source'] ?? ''}', signedBy: '${m['issued_name'] ?? 'Admin'}',
+              forDoc: '${m['sale_id'] ?? m['invoice_no'] ?? m['source'] ?? ''}', signedBy: '${m['issued_name'] ?? 'Admin'}',
               issuedBy: '${m['issued_name'] ?? 'Admin'}', customerSignature: '${m['customer_signature'] ?? ''}',
             )); added++;
           case 'invoices':
@@ -382,6 +383,7 @@ class AppStore extends ChangeNotifier {
               amount: _asInt(m['amount']),
               method: PaymentMethod.values.firstWhere((t) => t.name == m['method'], orElse: () => PaymentMethod.cash),
               reference: '${m['reference'] ?? ''}',
+              editHistory: (m['edit_history'] as List? ?? const []).whereType<Map>().map((h) => h.cast<String, dynamic>()).toList(),
             )); added++;
           case 'mils':
             final log = _milsLogFromServer(m, customers);
@@ -1048,6 +1050,7 @@ class AppStore extends ChangeNotifier {
           amount: _asInt(m['amount']),
           method: PaymentMethod.values.firstWhere((t) => t.name == m['method'], orElse: () => PaymentMethod.cash),
           reference: '${m['reference'] ?? ''}',
+          editHistory: (m['edit_history'] as List? ?? const []).whereType<Map>().map((h) => h.cast<String, dynamic>()).toList(),
         ));
       }
     }
@@ -1412,6 +1415,60 @@ class AppStore extends ChangeNotifier {
     return doc;
   }
 
+  /// Correct a server-backed sale payment and keep its receipt and immutable
+  /// before/after audit trail in sync. Other entries are excluded because
+  /// their source ledgers own the associated balances and documents.
+  Future<void> editTransaction({
+    required String id,
+    required int amount,
+    required PaymentMethod method,
+    required DateTime date,
+  }) async {
+    if (!AuthStore.instance.isManagement) {
+      throw StateError('Only CEO or Admin can edit transactions');
+    }
+    if (_api == null || !Env.apiConfigured || AuthStore.instance.accessToken == null) {
+      throw StateError('Connect to the server before editing a transaction');
+    }
+    final index = transactions.indexWhere((txn) => txn.id == id);
+    if (index < 0 || !RegExp(r'^[0-9a-fA-F]{24}$').hasMatch(id)) {
+      throw StateError('Only server-recorded transactions can be edited');
+    }
+    final current = transactions[index];
+    if (current.type != TxnType.salePayment) {
+      throw StateError('Only sale-payment receipts can be edited here; use the source record for other entries');
+    }
+    final response = await _api!.post('/api/transactions/edit', {
+      'id': id, 'amount': amount, 'method': method.name, 'date': date.toIso8601String(),
+    });
+    if (response == null || !response.ok || response.json is! Map) {
+      final message = response?.json is Map
+          ? (response!.json as Map)['error']
+          : 'The server did not confirm the transaction update';
+      throw StateError('$message');
+    }
+    final history = (((response.json as Map)['edit_history'] as List?) ?? current.editHistory)
+        .whereType<Map>().map((entry) => entry.cast<String, dynamic>()).toList();
+    transactions[index] = Transaction(
+      id: current.id, date: date, type: current.type, amount: amount,
+      method: method, reference: current.reference, editHistory: history,
+    );
+    final receiptIndex = receipts.lastIndexWhere((receipt) =>
+        receipt.forDoc == current.reference || receipt.number == current.reference);
+    if (receiptIndex >= 0) {
+      final receipt = receipts[receiptIndex];
+      receipts[receiptIndex] = Receipt(
+        number: receipt.number, date: receipt.date, customer: receipt.customer,
+        amount: amount, method: method, forDoc: receipt.forDoc,
+        signedBy: receipt.signedBy, issuedBy: receipt.issuedBy,
+        customerSignature: receipt.customerSignature,
+      );
+    }
+    await writeStore('transactions', transactions.map(txnToJson).toList());
+    await writeStore('receipts', receipts.map(receiptToJson).toList());
+    notifyListeners();
+  }
+
   /// A manually created payment receipt is also a money-ledger transaction.
   /// Keep both records together so it immediately appears on Transactions and
   /// can be reopened as its original receipt.
@@ -1698,6 +1755,7 @@ class AppStore extends ChangeNotifier {
     String? serverReceiptNo;
     String? serverInvoiceNo;
     String? serverSaleId;
+    String? serverTxnId;
     var serverApplied = false;
     if (!Env.apiConfigured || _api == null || AuthStore.instance.accessToken == null) {
       throw Exception('Cloud connection and sign-in are required. Sale was not recorded.');
@@ -1725,6 +1783,7 @@ class AppStore extends ChangeNotifier {
       serverApplied = true;
       final body = res.json as Map;
       serverSaleId = '${body['sale_id'] ?? ''}';
+      serverTxnId = '${body['txn_id'] ?? ''}';
       final rawReceipt = body['receipt_no'];
       final rawInvoice = body['invoice_no'];
       serverReceiptNo = rawReceipt == null ? null : '$rawReceipt';
@@ -1765,7 +1824,7 @@ class AppStore extends ChangeNotifier {
       ));
     } else {
       _postPayment(date: now, amount: sale.total, method: method, forDoc: sale.id,
-          customer: customer, signedBy: signedBy,
+          customer: customer, signedBy: signedBy, transactionId: serverTxnId,
           receiptNo: serverReceiptNo, customerSignature: customerSignature);
     }
     await _persistSaleSide(sale, enqueue: !serverApplied);
@@ -2009,10 +2068,13 @@ class AppStore extends ChangeNotifier {
     required String signedBy,
     String? receiptNo,
     String? customerSignature,
+    String? transactionId,
   }) {
     final txnSeq = transactions.length + 1;
     transactions.add(Transaction(
-      id: 'TXN-${txnSeq.toString().padLeft(4, '0')}',
+      id: transactionId != null && transactionId.isNotEmpty
+          ? transactionId
+          : 'TXN-${txnSeq.toString().padLeft(4, '0')}',
       date: date,
       type: forDoc.startsWith('MTK-INV') ? TxnType.invoicePayment : TxnType.salePayment,
       amount: amount,
@@ -2104,6 +2166,7 @@ Map<String, dynamic> saleToJson(Sale s) => {
 Map<String, dynamic> txnToJson(Transaction t) => {
       'id': t.id, 'date': t.date.toIso8601String(), 'type': t.type.name,
       'amount': t.amount, 'method': t.method.name, 'reference': t.reference,
+      'edit_history': t.editHistory,
     };
 
 Map<String, dynamic> receiptToJson(Receipt r) => {

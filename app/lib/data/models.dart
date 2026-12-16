@@ -144,6 +144,7 @@ class Transaction {
   final int amount;
   final PaymentMethod method;
   final String reference; // sale id, invoice id or note
+  final List<Map<String, dynamic>> editHistory;
 
   const Transaction({
     required this.id,
@@ -152,6 +153,7 @@ class Transaction {
     required this.amount,
     required this.method,
     required this.reference,
+    this.editHistory = const [],
   });
   bool get isRefund => type == TxnType.refund;
   bool get isReceivable => type == TxnType.creditSale;

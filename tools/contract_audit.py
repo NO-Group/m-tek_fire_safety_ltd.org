@@ -5,7 +5,7 @@ This is the "no more surprises" gate. Instead of spot-checking a few paths,
 it enumerates the whole finite surface of the app and cross-checks every
 element against its counterpart:
 
-  * tools/api_contract.json  <-  the 53 HTTP routes declared in data-api
+  * tools/api_contract.json  <-  the 54 HTTP routes declared in data-api
   * every /api literal in the Dart client  <-  that contract
   * every response key a client relies on  <-  the server's json({...})
   * every coll.X() / collection('X')  <-  the coll map and STORAGE_COLLECTIONS
@@ -71,7 +71,7 @@ except Exception as e:
 
 check('contract file is readable and has schema v1',
       contract.get('schema') == 'mtek-api-contract-v1', contract.get('schema'))
-check('contract declares exactly 53 routes', len(routes) == 53, f'got {len(routes)}')
+check('contract declares exactly 54 routes', len(routes) == 54, f'got {len(routes)}')
 route_names = [r['route'] for r in routes]
 check('contract has no duplicate routes', len(set(route_names)) == len(route_names))
 check('every contract route is a real GET/POST /api path',
@@ -79,15 +79,15 @@ check('every contract route is a real GET/POST /api path',
 check('every contract route has an auth, role and probe classification',
       all(r.get('auth') in ('public', 'jwt') and r.get('role') and r.get('probe') in ('get', 'empty', 'skip')
           for r in routes))
-check('probes cover all 18 GET routes and skip exactly the 4 documented writers',
+check('probes cover all 18 GET routes and skip exactly the 5 documented writers',
       sum(1 for r in routes if r['probe'] == 'get') == 18 and
-      sum(1 for r in routes if r['probe'] == 'skip') == 4 and
+      sum(1 for r in routes if r['probe'] == 'skip') == 5 and
       all(r.get('reason') for r in routes if r['probe'] == 'skip'))
 
 # ------------------------------------------------------- 2. server route set
 server_routes = {f'{m} {p}' for m, p in re.findall(
     r"^\s*(?:case\s+|if \(route === )'(GET|POST|PUT|DELETE|PATCH) (/api/[^']+)'", idx, re.M)}
-check('server declares exactly the 53 contract routes',
+check('server declares exactly the 54 contract routes',
       server_routes == set(route_names),
       f'only-in-code={sorted(server_routes - set(route_names))} '
       f'only-in-contract={sorted(set(route_names) - server_routes)}')

@@ -42,7 +42,7 @@ const CEO_PHONE = '+2348033498452';
 const CEO_UID = Deno.env.get('MTEK_CEO_UID') ?? '';
 // Bundle marker returned by GET /health so a deploy can be VERIFIED from
 // the outside (bump whenever index.ts changes).
-const BUNDLE_VERSION = '2026-12-13-public-catalog1';
+const BUNDLE_VERSION = '2026-12-13-transaction-edit1';
 const STORAGE = 'supabase-postgres';
 
 // App release marker. The repo is PRIVATE, so devices cannot query the GitHub
@@ -1425,6 +1425,43 @@ Deno.serve(async (req: Request) => {
         return json({ customer: { ...doc, _id: out.insertedId } }, 201);
       }
 
+      case 'POST /api/transactions/edit': {
+        requireRole(user, ['ceo', 'admin'], 'edit transactions');
+        const b = await req.json();
+        const idText = String(b.id ?? '');
+        let id: InstanceType<typeof ObjectId>;
+        try { id = new ObjectId(idText); } catch { throw new HttpErr(400, 'Invalid transaction'); }
+        const amount = Math.trunc(Number(b.amount));
+        const method = String(b.method ?? '');
+        const dateText = String(b.date ?? '');
+        const date = new Date(dateText);
+        if (!Number.isSafeInteger(amount) || amount <= 0 || amount > 2_000_000_000 ||
+            !['cash', 'transfer', 'pos', 'credit'].includes(method) || !Number.isFinite(date.getTime()))
+          throw new HttpErr(400, 'Enter a valid positive amount, payment method and date');
+        const txns = await coll.txns();
+        const old = await txns.findOne({ _id: id }) as Record<string, unknown> | null;
+        if (!old) throw new HttpErr(404, 'Transaction not found');
+        if (String(old.txn_type) !== 'salePayment')
+          throw new HttpErr(409, 'Only sale-payment receipts can be edited here; correct other entries in their source record');
+        const before = { amount: Number(old.amount), method: String(old.method ?? 'cash'), date: String(old.txn_date ?? '') };
+        const after = { amount, method, date: date.toISOString() };
+        const entry = { edited_at: now(), edited_by: user.uid, edited_by_name: user.name, before, after };
+        const result = await txns.updateOne(
+          { _id: id, amount: old.amount, method: old.method, txn_date: old.txn_date },
+          {
+            $set: { amount, method, txn_date: after.date, updated_at: now() },
+            $push: { edit_history: { $each: [entry], $slice: -100 } },
+          });
+        if (!result.modifiedCount) throw new HttpErr(409, 'Transaction changed while you were editing — reload and retry');
+        // Keep issued receipt documents aligned with the payment while retaining
+        // their number and issue date. Linked invoice payments are not editable here.
+        await (await coll.receipts()).updateMany({ txn_id: idText }, { $set: { amount, method } });
+        await audit('transactions', 'edit', `${idText}: ${before.amount} -> ${amount}`, user);
+        const updated = await txns.findOne({ _id: id });
+        const editHistory = Array.isArray(updated?.edit_history) ? updated.edit_history : [entry];
+        return json({ ok: true, edit_history: editHistory });
+      }
+
       case 'POST /api/products/upsert': {
         requireRole(user, ['ceo', 'admin'], 'edit stock / import products');
         const b = await req.json();
@@ -1629,7 +1666,7 @@ Deno.serve(async (req: Request) => {
           reference,
           user,
         );
-        return json({ ok: true, server_applied: true, sale_id: String(saleOut.insertedId), total, receipt_no: recNo, invoice_no: invoiceNo }, 201);
+        return json({ ok: true, server_applied: true, sale_id: String(saleOut.insertedId), txn_id: String(txnOut.insertedId), total, receipt_no: recNo, invoice_no: invoiceNo }, 201);
       }
 
       case 'POST /api/invoices/pay': {
