@@ -370,6 +370,18 @@ check('CEO/Admin app includes Website publishing module',
       "Destination('website', 'Website'" in read('app/lib/ui/app_shell.dart')
       and "'website' => WebsiteScreen()" in read('app/lib/ui/app_shell.dart')
       and '_website' in read('app/lib/ui/app_shell.dart'))
+blog = read('blog.html')
+blog_article_ids = set(re.findall(r'<article[^>]+id="([^"]+)"', blog))
+blog_fragment_links = set(re.findall(r'href="#([^"]+)"', blog))
+html_pages = list(ROOT.glob('*.html'))
+check('Blog landing page has working guide anchors, site navigation/footer links, and sitemap coverage',
+      bool(blog)
+      and 'rel="canonical" href="https://mtekfiresafetyltd.com/blog.html"' in blog
+      and len(blog_article_ids) >= 4
+      and blog_fragment_links.issubset(blog_article_ids | {'latest-guides'})
+      and all(p.name == 'blog.html' or p.read_text(encoding='utf8').count('href="blog.html"') >= 3
+              for p in html_pages if p.name != 'google87314f37a79f4269.html')
+      and '<loc>https://mtekfiresafetyltd.com/blog.html</loc>' in read('sitemap.xml'))
 
 # --------------------------------------------------------------- 10. book types
 books = re.search(r'const BOOK_TYPES = \[([^\]]+)\]', idx)

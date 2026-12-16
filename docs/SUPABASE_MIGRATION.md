@@ -506,7 +506,7 @@ a build-failing gate. Nothing can drift silently again.
 
 ### The permanent gate
 
-`tools/contract_audit.py` (stdlib only, no dependencies) performs **50 checks**,
+`tools/contract_audit.py` (stdlib only, no dependencies) performs **51 checks**,
 each of which fails the build on any mismatch:
 
 1. `tools/api_contract.json` equals the 53 routes actually declared in
@@ -625,7 +625,7 @@ perfectly good deployment.
 Every probe row now carries a per-invocation `crypto.randomUUID()` nonce, the
 pagination assertion counts only that nonce's rows, and cleanup deletes only
 that nonce's rows. The gate has a dedicated check that locks this invariant in
-(50 checks). A concurrency-safe probe means overlapping health polls can no
+(51 checks). A concurrency-safe probe means overlapping health polls can no
 longer produce a false-negative deploy gate.
 
 ### What this proves — and what it cannot

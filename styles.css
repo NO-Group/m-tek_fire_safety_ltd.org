@@ -2173,3 +2173,95 @@ input, select, textarea { font-family: inherit; font-size: 0.95rem; }
   .legal-section h2 { font-size: 1.25rem; }
   .legal-contact-card { padding: 1.5rem 1.25rem; }
 }
+
+/* --------------------------------------------------------------------------
+   Blog / field guides
+   -------------------------------------------------------------------------- */
+.blog-hero .container { max-width: 900px; }
+.blog-featured {
+  display: grid;
+  grid-template-columns: 1.05fr 0.95fr;
+  overflow: hidden;
+  background: #fff;
+  border: 1px solid var(--gray-200);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-md);
+}
+.blog-featured-image { min-height: 360px; background: var(--gray-200); }
+.blog-featured-image img { width: 100%; height: 100%; min-height: 360px; object-fit: cover; }
+.blog-featured-copy { align-self: center; padding: clamp(2rem, 5vw, 4rem); }
+.blog-featured-copy h2 { font-size: clamp(1.7rem, 3.5vw, 2.5rem); margin: 0.9rem 0; }
+.blog-category {
+  display: inline-flex;
+  align-items: center;
+  border-radius: 999px;
+  padding: 0.32rem 0.75rem;
+  color: var(--brand-700);
+  background: var(--brand-tint);
+  font-family: var(--font-display);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.blog-read-link { display: inline-flex; align-items: center; gap: 0.4rem; margin-top: 0.75rem; font-family: var(--font-display); font-weight: 700; }
+.blog-read-link span { transition: transform 0.2s ease; }
+.blog-read-link:hover span { transform: translateX(4px); }
+.blog-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.5rem; }
+.blog-card {
+  overflow: hidden;
+  background: #fff;
+  border: 1px solid var(--gray-200);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-sm);
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+.blog-card:hover { transform: translateY(-4px); box-shadow: var(--shadow-md); }
+.blog-card-image { display: block; height: 205px; overflow: hidden; background: var(--gray-200); }
+.blog-card-image img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.4s ease; }
+.blog-card:hover .blog-card-image img { transform: scale(1.04); }
+.blog-card-body { padding: 1.4rem; }
+.blog-card-body h3 { font-size: 1.16rem; line-height: 1.35; margin: 0.8rem 0 0.55rem; }
+.blog-card-body h3 a { color: var(--ink); }
+.blog-card-body h3 a:hover { color: var(--brand-600); }
+.blog-card-body p { color: var(--gray-600); font-size: 0.92rem; }
+.blog-articles { max-width: 900px; }
+.blog-article {
+  padding: clamp(1.5rem, 4vw, 3rem) 0;
+  border-bottom: 1px solid var(--gray-200);
+  scroll-margin-top: calc(var(--header-h) + 1.5rem);
+}
+.blog-article:first-child { padding-top: 0; }
+.blog-article h2 { font-size: clamp(1.6rem, 3.2vw, 2.25rem); margin: 0.85rem 0; }
+.blog-article h3 { margin: 1.6rem 0 0.55rem; font-size: 1.15rem; }
+.blog-article p { color: var(--gray-700); }
+.blog-article-intro { font-size: 1.08rem; color: var(--gray-600) !important; }
+.blog-callout, .blog-safety-note {
+  margin-top: 1.5rem;
+  padding: 1.25rem 1.5rem;
+  border-left: 4px solid var(--gold-500);
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+  background: var(--gold-tint);
+}
+.blog-callout a { font-weight: 700; }
+.blog-safety-note { border-left-color: var(--brand-600); background: var(--brand-tint); margin-top: 2rem; }
+.blog-safety-note h2 { font-size: 1.3rem; margin-bottom: 0.5rem; }
+.blog-safety-note p { margin: 0; }
+.blog-cta { margin: 0; }
+
+@media (max-width: 860px) {
+  .blog-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .blog-featured { grid-template-columns: 1fr 1fr; }
+  .blog-featured-image, .blog-featured-image img { min-height: 300px; }
+}
+@media (max-width: 600px) {
+  .blog-grid, .blog-featured { grid-template-columns: 1fr; }
+  .blog-featured-image, .blog-featured-image img { min-height: 230px; height: 230px; }
+  .blog-featured-copy { padding: 1.5rem; }
+  .blog-card-image { height: 190px; }
+}
+
+@media (min-width: 861px) and (max-width: 980px) {
+  .main-nav, .header-actions .header-shop-btn { display: none; }
+  .menu-toggle { display: flex; }
+}
