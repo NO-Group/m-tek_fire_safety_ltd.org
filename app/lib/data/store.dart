@@ -3,6 +3,7 @@ import 'dart:collection';
 import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart' show rootBundle;
 
 import '../core/format.dart' as fmt;
 import '../core/notification_service.dart';
@@ -809,6 +810,54 @@ class AppStore extends ChangeNotifier {
   /// from the device camera/gallery (no placeholders).
   final Map<String, List<String>> milsPhotos = {};
 
+  int _websiteContentRevision = 0;
+
+  /// Loads the published website CMS document. New installations start from
+  /// the same checked-in defaults shipped with the public site; once saved,
+  /// the Supabase document becomes the single source of truth for both.
+  Future<Map<String, dynamic>> loadWebsiteContent() async {
+    if (_api != null && AuthStore.instance.accessToken != null) {
+      _api!.accessToken = AuthStore.instance.accessToken;
+      final response = await _api!.get('/api/website/content');
+      if (response == null) throw Exception('Cloud server did not respond while loading website content');
+      if (!response.ok || response.json is! Map) {
+        throw Exception((response.json is Map ? (response.json as Map)['error'] : null) ?? 'Website content could not be loaded');
+      }
+      final body = (response.json as Map).cast<String, dynamic>();
+      _websiteContentRevision = (body['revision'] as num?)?.toInt() ?? 0;
+      if (body['content'] is Map) return (body['content'] as Map).cast<String, dynamic>();
+    }
+    final bundled = await rootBundle.loadString('assets/website/website-content.defaults.json');
+    return (jsonDecode(bundled) as Map).cast<String, dynamic>();
+  }
+
+  /// Publishes the complete, validated website content snapshot. Only CEO and
+  /// Admin can call this; the server enforces the same role independently.
+  Future<void> publishWebsiteContent(Map<String, dynamic> content) async {
+    if (_api == null || AuthStore.instance.accessToken == null) {
+      throw Exception('Sign in with a cloud-connected CEO or Admin account to publish website changes.');
+    }
+    _api!.accessToken = AuthStore.instance.accessToken;
+    final response = await _api!.post('/api/website/content', {
+      'content': content, 'expected_revision': _websiteContentRevision,
+    });
+    if (response == null || !response.ok) {
+      throw Exception((response?.json is Map ? (response!.json as Map)['error'] : null) ?? 'Website changes were not published');
+    }
+    if (response.json is Map) {
+      _websiteContentRevision = ((response.json as Map)['revision'] as num?)?.toInt() ?? _websiteContentRevision;
+    }
+  }
+
+  /// Upload a public website image through the authenticated image endpoint.
+  /// The uploaded object is public media only; no business records are stored
+  /// in the website bucket or exposed by the public content feed.
+  Future<String> uploadWebsiteImage(String dataUrl) async {
+    final urls = await uploadProductImages('website-content', [dataUrl]);
+    if (urls.isEmpty) throw Exception('Website image upload returned no URL');
+    return urls.first;
+  }
+
   /// CEO/Admin: create a product from the app's own fields and push it to
   /// the same server used by every build.
   /// both builds use. Local cache mirrors it; offline it queues for sync.
@@ -863,6 +912,7 @@ class AppStore extends ChangeNotifier {
       size: original.size, sizeUnit: original.sizeUnit,
       weight: original.weight, weightUnit: original.weightUnit,
       imageUrls: List.unmodifiable(imageUrls), isService: original.isService,
+      description: original.description, featured: original.featured, isPublished: original.isPublished,
     );
     if (_api == null || AuthStore.instance.accessToken == null) {
       throw Exception('Cloud connection is required. Product images were not changed.');
@@ -905,17 +955,26 @@ class AppStore extends ChangeNotifier {
 
   Future<List<String>> uploadProductImages(String productId, List<String> dataUrls) async {
     if (dataUrls.isEmpty) return const [];
+    if (dataUrls.length > 10) throw Exception('A product can have up to 10 images.');
     if (_api == null || AuthStore.instance.accessToken == null) {
       throw Exception('Cloud connection is required to upload stock images.');
     }
-    final res = await _api!.post('/api/products/images', {
-      'product_id': productId, 'images': dataUrls,
-    });
-    if (res == null || !res.ok || res.json is! Map) {
-      throw Exception((res?.json is Map ? (res!.json as Map)['error'] : null) ??
-          'Could not upload stock images.');
+    final urls = <String>[];
+    // Send each image independently to keep JSON/base64 request bodies small
+    // and prevent a multi-photo upload from exceeding edge-function limits.
+    for (final dataUrl in dataUrls) {
+      final res = await _api!.post('/api/products/images', {
+        'product_id': productId, 'images': [dataUrl],
+      });
+      if (res == null || !res.ok || res.json is! Map) {
+        throw Exception((res?.json is Map ? (res!.json as Map)['error'] : null) ??
+            'Could not upload stock images.');
+      }
+      final uploaded = ((res.json as Map)['urls'] as List? ?? const []).map((x) => '$x').toList();
+      if (uploaded.length != 1) throw Exception('Stock image upload returned an incomplete result.');
+      urls.add(uploaded.single);
     }
-    return ((res.json as Map)['urls'] as List? ?? const []).map((x) => '$x').toList();
+    return urls;
   }
 
   /// Attach real site photos (data URLs) to a MILS job.
@@ -1990,6 +2049,9 @@ Map<String, dynamic> productToJson(Product p) => {
       'weight': p.weight, 'weight_unit': p.weightUnit,
       'image_urls': p.imageUrls,
       'is_service': p.isService,
+      'description': p.description,
+      'featured': p.featured,
+      'is_published': p.isPublished,
     };
 
 List<Product> parseProducts(dynamic raw) {
@@ -2012,6 +2074,9 @@ List<Product> parseProducts(dynamic raw) {
       weight: (m['weight'] as num?)?.toDouble(), weightUnit: '${m['weight_unit'] ?? ''}',
       imageUrls: (m['image_urls'] as List? ?? const []).map((x) => '$x').toList(),
       isService: m['is_service'] == true,
+      description: '${m['description'] ?? ''}',
+      featured: m['featured'] == true,
+      isPublished: m['is_published'] != false,
     );
   }).toList();
 }

@@ -36,6 +36,7 @@ dev_dependencies:
 flutter:
   uses-material-design: true
   assets:
+    - assets/website/website-content.defaults.json
     - assets/branding/logo.png
     - assets/branding/logo_watermark.svg
     - assets/branding/app_icon.png

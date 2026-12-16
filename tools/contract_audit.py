@@ -71,7 +71,7 @@ except Exception as e:
 
 check('contract file is readable and has schema v1',
       contract.get('schema') == 'mtek-api-contract-v1', contract.get('schema'))
-check('contract declares exactly 50 routes', len(routes) == 50, f'got {len(routes)}')
+check('contract declares exactly 52 routes', len(routes) == 52, f'got {len(routes)}')
 route_names = [r['route'] for r in routes]
 check('contract has no duplicate routes', len(set(route_names)) == len(route_names))
 check('every contract route is a real GET/POST /api path',
@@ -79,15 +79,15 @@ check('every contract route is a real GET/POST /api path',
 check('every contract route has an auth, role and probe classification',
       all(r.get('auth') in ('public', 'jwt') and r.get('role') and r.get('probe') in ('get', 'empty', 'skip')
           for r in routes))
-check('probes cover all 16 GET routes and skip exactly the 3 documented writers',
-      sum(1 for r in routes if r['probe'] == 'get') == 16 and
-      sum(1 for r in routes if r['probe'] == 'skip') == 3 and
+check('probes cover all 17 GET routes and skip exactly the 4 documented writers',
+      sum(1 for r in routes if r['probe'] == 'get') == 17 and
+      sum(1 for r in routes if r['probe'] == 'skip') == 4 and
       all(r.get('reason') for r in routes if r['probe'] == 'skip'))
 
 # ------------------------------------------------------- 2. server route set
 server_routes = {f'{m} {p}' for m, p in re.findall(
     r"^\s*(?:case\s+|if \(route === )'(GET|POST|PUT|DELETE|PATCH) (/api/[^']+)'", idx, re.M)}
-check('server declares exactly the 50 contract routes',
+check('server declares exactly the 52 contract routes',
       server_routes == set(route_names),
       f'only-in-code={sorted(server_routes - set(route_names))} '
       f'only-in-contract={sorted(set(route_names) - server_routes)}')
@@ -174,7 +174,7 @@ block = idx[idx.index('const STORAGE_COLLECTIONS = ['):]
 declared_collections = set(re.findall(r"'([^']+)'", block[:block.index('];')]))
 physical = set(re.findall(r"collection\('([^']+)'\)", idx))
 check(f'all {len(physical)} physical collections are declared in STORAGE_COLLECTIONS',
-      physical == declared_collections and len(declared_collections) == 20,
+      physical == declared_collections and len(declared_collections) == 21,
       f'undeclared={sorted(physical - declared_collections)}')
 check("the only undeclared collection is the reserved __health__ probe",
       set(re.findall(r"new PgCollection\('([^']+)'\)", idx)) == {'__health__'})
@@ -314,6 +314,45 @@ check('verify-supabase.js requires all four health markers',
       all(s in verify_js for s in ['storage_roundtrip', 'serial_rpc', 'bootstrap_bytes', 'app_version']))
 check('build workflow is triggered by app/ and ci/ changes',
       "paths: ['app/**', 'ci/**', '.github/workflows/build-mfsl.yml']" in read('.github/workflows/build-mfsl.yml'))
+site_defaults = read('website-content.defaults.json')
+check('app and website share the same baseline CMS document',
+      bool(site_defaults) and site_defaults == read('app/assets/website/website-content.defaults.json'))
+check('CMS writer is CEO/Admin-only and public content has a dedicated read endpoint',
+      "requireRole(user, ['ceo', 'admin'], 'publish website content')" in idx
+      and "case 'GET /api/website/content'" in idx
+      and "case 'POST /api/website/content'" in idx
+      and "collection('website_content')" in idx)
+website_writer = idx[idx.find("case 'POST /api/website/content':"):idx.find("case 'GET /api/office-files':")]
+check('website publishing requires the current revision and writes through compare-and-swap',
+      'b.expected_revision' in website_writer
+      and "throw new HttpErr(409, 'Website content changed on another device." in website_writer
+      and 'websiteCollection.updateOne(' in website_writer
+      and 'revision: nextRevision' in website_writer
+      and 'revision: Number(row?.revision ?? 0)' in idx)
+check('website app carries backend revision through load and publish',
+      "body['revision']" in store and "'expected_revision': _websiteContentRevision" in store
+      and "['revision']" in store)
+check('public product feed excludes inventory, honors publish state and requires a selling price',
+      'if (doc.is_published === false) return null;' in read('functions/api/catalog.js')
+      and 'rawPrice <= 0' in read('functions/api/catalog.js')
+      and all(s not in read('functions/api/catalog.js') for s in ['qty_on_hand', 'cost_price', 'reorder_level']))
+check('all app product photos flow to the public catalogue and Shop gallery',
+      'function publicImages(value)' in read('functions/api/catalog.js')
+      and 'images,' in read('functions/api/catalog.js')
+      and 'product?.images' in read('catalog-api.js')
+      and 'allowMultiple: true' in read('app/lib/ui/screens/stock_screen.dart')
+      and 'final remaining = 10 - pickedImages.length' in read('app/lib/ui/screens/stock_screen.dart')
+      and 'slice(0, 10)' in read('functions/api/catalog.js')
+      and 'function resolveImages(product)' in read('shop.js')
+      and 'data-photo-index' in read('shop.js'))
+check('public website feed is field-allowlisted and app content is inserted as text',
+      'function publicContent(value)' in read('functions/api/site-content.js')
+      and 'element.textContent = value;' in read('site-content.js')
+      and 'element.innerHTML =' not in read('site-content.js'))
+check('CEO/Admin app includes Website publishing module',
+      "Destination('website', 'Website'" in read('app/lib/ui/app_shell.dart')
+      and "'website' => WebsiteScreen()" in read('app/lib/ui/app_shell.dart')
+      and '_website' in read('app/lib/ui/app_shell.dart'))
 
 # --------------------------------------------------------------- 10. book types
 books = re.search(r'const BOOK_TYPES = \[([^\]]+)\]', idx)

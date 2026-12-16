@@ -34,6 +34,7 @@ import 'screens/settings_screen.dart';
 import 'screens/summary_screen.dart';
 import 'screens/transactions_screen.dart';
 import 'screens/waybills_screen.dart';
+import 'screens/website_screen.dart';
 import 'watermark_background.dart';
 
 class Destination {
@@ -67,6 +68,7 @@ const _officeSlides = Destination('officeslides', 'Office Slides', Icons.slidesh
 const _notifications = Destination('notifications', 'Notifications', Icons.notifications_outlined, Icons.notifications, NotificationsScreen());
 const _staff = Destination('staff', 'Staff', Icons.badge_outlined, Icons.badge, StaffScreen());
 const _letterhead = Destination('letterhead', 'Letterhead', Icons.article_outlined, Icons.article, LetterheadScreen());
+const _website = Destination('website', 'Website', Icons.public_outlined, Icons.public, WebsiteScreen());
 
 const _settings = Destination('settings', 'Settings', Icons.settings_outlined, Icons.settings, SettingsScreen());
 
@@ -90,19 +92,19 @@ List<Destination> destinationsFor(String? role) {
 /// operational destinations. Admin cannot navigate to or render it.
 const _ceoDestinations = <Destination>[
   _insights, _transactions, _customers, _receipts, _vouchers, _invoices, _waybills, _deliveryNotes,
-  _mils, _sales, _stock, _gallery, _stockReceipts, _summary, _docs, _officeDocs, _officeSheets, _officeSlides, _cloudDocs, _letterhead, _notifications, _staff, _settings,
+  _mils, _sales, _stock, _gallery, _stockReceipts, _summary, _docs, _officeDocs, _officeSheets, _officeSlides, _cloudDocs, _letterhead, _website, _notifications, _staff, _settings,
 ];
 
 /// The complete operational destination set (admin view).
 const _allDestinations = <Destination>[
   _insights, _transactions, _customers, _receipts, _vouchers, _invoices, _waybills, _deliveryNotes,
-  _mils, _sales, _stock, _gallery, _stockReceipts, _summary, _docs, _officeDocs, _officeSheets, _officeSlides, _cloudDocs, _notifications, _staff, _settings,
+  _mils, _sales, _stock, _gallery, _stockReceipts, _summary, _docs, _officeDocs, _officeSheets, _officeSlides, _cloudDocs, _website, _notifications, _staff, _settings,
 ];
 
 /// Kept for backwards compatibility (admin view).
 const destinations = <Destination>[
   _insights, _transactions, _customers, _receipts, _vouchers, _invoices, _waybills, _deliveryNotes,
-  _mils, _sales, _stock, _gallery, _stockReceipts, _summary, _docs, _officeDocs, _officeSheets, _officeSlides, _cloudDocs, _notifications, _staff, _settings,
+  _mils, _sales, _stock, _gallery, _stockReceipts, _summary, _docs, _officeDocs, _officeSheets, _officeSlides, _cloudDocs, _website, _notifications, _staff, _settings,
 ];
 
 Widget _freshScreen(String id) => switch (id) {
@@ -114,7 +116,7 @@ Widget _freshScreen(String id) => switch (id) {
   'sales' => SalesScreen(), 'stock' => StockScreen(), 'gallery' => GalleryScreen(),
   'stockreceipts' => StockReceiptsScreen(), 'summary' => SummaryScreen(),
   'docs' => GeneratorScreen(), 'officedocs' => OfficeDocumentsScreen(),
-  'officesheets' => OfficeSheetsScreen(), 'officeslides' => OfficeSlidesScreen(), 'clouddocs' => CloudDocumentsScreen(), 'letterhead' => LetterheadScreen(),
+  'officesheets' => OfficeSheetsScreen(), 'officeslides' => OfficeSlidesScreen(), 'clouddocs' => CloudDocumentsScreen(), 'letterhead' => LetterheadScreen(), 'website' => WebsiteScreen(),
   'notifications' => NotificationsScreen(), 'staff' => StaffScreen(),
   _ => SettingsScreen(),
 };

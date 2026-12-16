@@ -15,16 +15,17 @@ function text(value, limit = 160) {
   return typeof value === "string" ? value.trim().slice(0, limit) : "";
 }
 
-function publicImage(value) {
-  const candidate = Array.isArray(value) ? value[0] : value;
-  if (typeof candidate !== "string" || !candidate.trim()) return "";
-
-  try {
-    const url = new URL(candidate.trim());
-    return url.protocol === "https:" ? url.href : "";
-  } catch {
-    return "";
+function publicImages(value) {
+  const candidates = Array.isArray(value) ? value : typeof value === "string" ? [value] : [];
+  const safe = [];
+  for (const candidate of candidates.slice(0, 10)) {
+    if (typeof candidate !== "string" || !candidate.trim()) continue;
+    try {
+      const url = new URL(candidate.trim());
+      if (url.protocol === "https:" && !safe.includes(url.href)) safe.push(url.href);
+    } catch { /* Drop non-public or malformed image URLs. */ }
   }
+  return safe;
 }
 
 function publicCategory(value) {
@@ -41,13 +42,16 @@ function publicCategory(value) {
 
 function toPublicProduct(row) {
   const doc = row?.doc && typeof row.doc === "object" ? row.doc : {};
+  if (doc.is_published === false) return null;
   const id = text(String(doc.id ?? doc._id ?? row?.id ?? ""), 100);
   const name = text(doc.name, 200);
   if (!id || !name) return null;
 
   const rawPrice = Number(doc.selling_price);
-  const price = Number.isFinite(rawPrice) && rawPrice > 0 ? Math.round(rawPrice) : 0;
-  const imageUrls = Array.isArray(doc.image_urls) ? doc.image_urls : [];
+  // A public listing must have an actual selling price; never expose an
+  // inventory-only record as a zero-priced storefront item.
+  if (!Number.isFinite(rawPrice) || rawPrice <= 0) return null;
+  const images = publicImages(doc.image_urls);
 
   // Deliberately expose only storefront fields. Never include cost, stock
   // quantity, reorder level, customers, receipts, audit data, or staff fields.
@@ -56,8 +60,10 @@ function toPublicProduct(row) {
     name,
     brand: text(doc.brand, 100),
     category: publicCategory(doc.category),
-    price,
-    image: publicImage(imageUrls),
+    description: text(doc.description, 1200),
+    price: Math.round(rawPrice),
+    images,
+    image: images[0] ?? "",
     featured: doc.featured === true,
   };
 }

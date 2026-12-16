@@ -34,6 +34,9 @@ class Product {
   final String weightUnit;
   final List<String> imageUrls;
   final bool isService;
+  final String description;
+  final bool featured;
+  final bool isPublished;
 
   const Product({
     required this.id,
@@ -55,6 +58,9 @@ class Product {
     this.weightUnit = '',
     this.imageUrls = const [],
     this.isService = false,
+    this.description = '',
+    this.featured = false,
+    this.isPublished = true,
   });
 
   bool get isLow => !isService && qtyOnHand <= reorderLevel;
@@ -75,6 +81,9 @@ class Product {
         weight: weight, weightUnit: weightUnit,
         imageUrls: imageUrls,
         isService: isService,
+        description: description,
+        featured: featured,
+        isPublished: isPublished,
       );
 }
 

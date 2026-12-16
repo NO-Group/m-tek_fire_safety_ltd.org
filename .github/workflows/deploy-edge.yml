@@ -39,10 +39,11 @@ jobs:
           # 53 offline assertions cover every Mongo operator the route
           # handlers use, plus the atomic serial allocator. No DB needed.
           node --experimental-strip-types tools/pg_shim_test.mjs
-          # Exhaustive cross-reference gate: the 50-route contract, client
+          # Exhaustive cross-reference gate: the 52-route contract, client
           # paths, response keys, collections, SQL RPCs/grants, operators,
           # versions, dart-defines and CI gates. Fails on ANY drift.
           python3 tools/contract_audit.py
+          node tools/website_content_test.mjs
           if grep -q "npm:mongodb" supabase/functions/data-api/index.ts; then
             echo "::error::data-api still imports the MongoDB driver"; exit 1
           fi
@@ -50,9 +51,9 @@ jobs:
             echo "::error::data-api still reads MONGODB_URI"; exit 1
           fi
           echo "Postgres-only shim verified"
-      - uses: supabase/setup-cli@v1
+      - uses: supabase/setup-cli@v3
         with:
-          version: latest
+          version: 3.6.0
       - name: Provision Postgres storage, remove obsolete Auth triggers, verify
         run: |
           set -euo pipefail

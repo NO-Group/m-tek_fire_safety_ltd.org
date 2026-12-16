@@ -27,6 +27,7 @@ class _StockScreenState extends State<StockScreen> {
   Future<void> _addProduct(BuildContext context) async {
     final name = TextEditingController();
     final brand = TextEditingController();
+    final description = TextEditingController();
     final cost = TextEditingController();
     final price = TextEditingController();
     final qty = TextEditingController();
@@ -40,6 +41,8 @@ class _StockScreenState extends State<StockScreen> {
     final pickedImages = <PlatformFile>[];
     var category = ProductCategory.fire;
     var isService = false;
+    var featured = false;
+    var isPublished = true;
     final ok = await showDialog<bool>(
       context: context,
       builder: (context) => StatefulBuilder(
@@ -55,6 +58,9 @@ class _StockScreenState extends State<StockScreen> {
                 const SizedBox(height: 10),
                 TextField(controller: brand,
                     decoration: const InputDecoration(labelText: 'Brand (optional)', prefixIcon: Icon(Icons.sell_outlined))),
+                const SizedBox(height: 10),
+                TextField(controller: description, minLines: 2, maxLines: 4,
+                    decoration: const InputDecoration(labelText: 'Public website description (optional)')),
                 const SizedBox(height: 10),
                 DropdownButtonFormField<ProductCategory>(
                   value: category,
@@ -120,15 +126,44 @@ class _StockScreenState extends State<StockScreen> {
                 OutlinedButton.icon(
                   onPressed: () async {
                     final result = await FilePicker.platform.pickFiles(
-                      type: FileType.image, allowMultiple: true, withData: true);
-                    if (result != null) setDialog(() {
-                      pickedImages.addAll(result.files.where((f) => f.bytes != null));
-                      if (pickedImages.length > 10) pickedImages.removeRange(10, pickedImages.length);
+                      type: FileType.custom, allowedExtensions: const ['jpg', 'jpeg', 'png', 'webp'],
+                      allowMultiple: true, withData: true);
+                    if (result == null) return;
+                    final accepted = result.files.where((file) =>
+                      file.bytes != null && file.size <= 3 * 1024 * 1024 &&
+                      const ['jpg', 'jpeg', 'png', 'webp'].contains((file.extension ?? '').toLowerCase())).toList();
+                    final remaining = 10 - pickedImages.length;
+                    setDialog(() {
+                      pickedImages.addAll(accepted.take(remaining));
                     });
+                    if (accepted.length > remaining && context.mounted) {
+                      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+                        content: Text('A product can have up to 10 images. Extra selections were skipped.'),
+                      ));
+                    }
+                    if (accepted.length < result.files.length && context.mounted) {
+                      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+                        content: Text('Only JPEG, PNG, or WebP images under 3 MB are accepted.'),
+                      ));
+                    }
                   },
                   icon: const Icon(Icons.add_photo_alternate_outlined),
-                  label: Text(pickedImages.isEmpty ? 'Add stock images (optional)' : '${pickedImages.length} image(s) selected'),
+                  label: Text(pickedImages.isEmpty ? 'Add product/service photos (optional)' : '${pickedImages.length}/10 photos selected'),
                 ),
+                if (pickedImages.isNotEmpty) ...[
+                  Align(alignment: Alignment.centerLeft, child: Text(
+                    '${pickedImages.length}/10 photos (all saved photos appear on the Shop when published)',
+                    style: Theme.of(context).textTheme.bodySmall,
+                  )),
+                  Wrap(spacing: 6, runSpacing: 2, children: [
+                    for (var i = 0; i < pickedImages.length; i++)
+                      InputChip(
+                        avatar: const Icon(Icons.image_outlined, size: 16),
+                        label: Text(pickedImages[i].name, overflow: TextOverflow.ellipsis),
+                        onDeleted: () => setDialog(() => pickedImages.removeAt(i)),
+                      ),
+                  ]),
+                ],
                 const SizedBox(height: 6),
                 SwitchListTile(
                   contentPadding: EdgeInsets.zero,
@@ -136,6 +171,13 @@ class _StockScreenState extends State<StockScreen> {
                   value: isService,
                   onChanged: (v) => setDialog(() => isService = v),
                 ),
+                SwitchListTile(contentPadding: EdgeInsets.zero,
+                  title: const Text('Feature on the public Shop', style: TextStyle(fontSize: 13.5)),
+                  value: featured, onChanged: (v) => setDialog(() => featured = v)),
+                SwitchListTile(contentPadding: EdgeInsets.zero,
+                  title: const Text('Publish on the public Shop', style: TextStyle(fontSize: 13.5)),
+                  subtitle: const Text('Inventory remains private when hidden.'),
+                  value: isPublished, onChanged: (v) => setDialog(() => isPublished = v)),
               ],
             )),
           ),
@@ -147,13 +189,13 @@ class _StockScreenState extends State<StockScreen> {
       ),
     );
     if (ok != true || !context.mounted) return;
-    if (name.text.trim().isEmpty || (price.text.trim().isEmpty && !isService)) {
+    final n = (String v) => int.tryParse(v.replaceAll(',', '')) ?? 0;
+    if (name.text.trim().isEmpty || n(price.text) < 0 || (isPublished && n(price.text) <= 0)) {
       ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
           backgroundColor: Mtek.danger,
-          content: Text('Product name and selling price are required.')));
+          content: Text('Published listings need a selling price greater than zero. Unpublish inventory-only items.')));
       return;
     }
-    final n = (String v) => int.tryParse(v.replaceAll(',', '')) ?? 0;
     final products = AppStore.instance.products;
     String nextId() {
       final prefix = switch (category) {
@@ -192,6 +234,9 @@ class _StockScreenState extends State<StockScreen> {
         weight: double.tryParse(weight.text), weightUnit: weight.text.trim().isEmpty ? '' : weightUnit,
         imageUrls: imageUrls,
         isService: isService,
+        description: description.text.trim(),
+        featured: featured,
+        isPublished: isPublished,
       ));
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(SnackBar(
@@ -319,14 +364,15 @@ class _StockScreenState extends State<StockScreen> {
         if (action == 'images') _manageImages(context, p);
         if (action == 'delete') _deleteProduct(context, p);
       },
-      itemBuilder: (_) => const [
-        PopupMenuItem(value: 'edit', child: ListTile(dense: true,
-          leading: Icon(Icons.edit_outlined), title: Text('Edit name and prices'))),
-        PopupMenuItem(value: 'images', child: ListTile(dense: true,
+      itemBuilder: (_) => [
+        const PopupMenuItem(value: 'edit', child: ListTile(dense: true,
+          leading: Icon(Icons.edit_outlined), title: Text('Edit product and website listing'))),
+        const PopupMenuItem(value: 'images', child: ListTile(dense: true,
           leading: Icon(Icons.photo_library_outlined), title: Text('Manage images'))),
-        PopupMenuItem(value: 'delete', child: ListTile(dense: true,
-          leading: Icon(Icons.delete_outline, color: Mtek.danger),
-          title: Text('Delete product', style: TextStyle(color: Mtek.danger)))),
+        if (AuthStore.instance.isCeo)
+          const PopupMenuItem(value: 'delete', child: ListTile(dense: true,
+            leading: Icon(Icons.delete_outline, color: Mtek.danger),
+            title: Text('Delete product', style: TextStyle(color: Mtek.danger)))),
       ],
     );
 
@@ -357,7 +403,7 @@ class _StockScreenState extends State<StockScreen> {
                   icon: const Icon(Icons.tune),
                   onPressed: () => _adjustDialog(context, p),
                 ),
-              if (AuthStore.instance.isCeo) productMenu(),
+              if (AuthStore.instance.isManagement) productMenu(),
             ]),
           ]),
         );
@@ -374,7 +420,7 @@ class _StockScreenState extends State<StockScreen> {
           if (AuthStore.instance.isManagement)
             IconButton(tooltip: 'Adjust stock', icon: const Icon(Icons.tune),
               onPressed: () => _adjustDialog(context, p)),
-          if (AuthStore.instance.isCeo) productMenu(),
+          if (AuthStore.instance.isManagement) productMenu(),
         ]),
       );
     });
@@ -404,11 +450,33 @@ class _StockScreenState extends State<StockScreen> {
             const SizedBox(height: 14),
             OutlinedButton.icon(icon: const Icon(Icons.add_photo_alternate_outlined),
               label: const Text('Add images'), onPressed: () async {
-                final picked = await pickMilsPhotos();
-                if (picked == null || !context.mounted) return;
+                final remaining = 10 - images.length;
+                if (remaining <= 0) {
+                  ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('A product can have up to 10 images.')));
+                  return;
+                }
+                final selected = await FilePicker.platform.pickFiles(
+                  type: FileType.custom, allowedExtensions: const ['jpg', 'jpeg', 'png', 'webp'],
+                  allowMultiple: true, withData: true);
+                if (selected == null || !context.mounted) return;
+                final accepted = selected.files.where((file) => file.bytes != null &&
+                  file.size <= 3 * 1024 * 1024 &&
+                  const ['jpg', 'jpeg', 'png', 'webp'].contains((file.extension ?? '').toLowerCase())).toList();
+                final picked = accepted.take(remaining).map((file) {
+                  final ext = (file.extension ?? 'jpg').toLowerCase();
+                  final mime = ext == 'png' ? 'image/png' : ext == 'webp' ? 'image/webp' : 'image/jpeg';
+                  return 'data:$mime;base64,${base64Encode(file.bytes!)}';
+                }).toList();
+                if (picked.isEmpty) {
+                  ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Choose JPEG, PNG, or WebP images under 3 MB each.')));
+                  return;
+                }
+                if (accepted.length > remaining || accepted.length < selected.files.length) {
+                  ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Some selections were skipped because of the 10-image limit or file requirements.')));
+                }
                 try {
                   final uploaded = await AppStore.instance.uploadProductImages(p.id, picked);
-                  setDialogState(() => images.addAll(uploaded));
+                  setDialogState(() => images.addAll(uploaded.take(remaining)));
                 } catch (error) {
                   if (context.mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(
                     backgroundColor: Mtek.danger,
@@ -435,6 +503,7 @@ class _StockScreenState extends State<StockScreen> {
   Future<void> _editProduct(BuildContext context, Product p) async {
     final name = TextEditingController(text: p.name);
     final brand = TextEditingController(text: p.brand);
+    final description = TextEditingController(text: p.description);
     final cost = TextEditingController(text: '${p.costPrice}');
     final price = TextEditingController(text: '${p.sellingPrice}');
     final reorder = TextEditingController(text: '${p.reorderLevel}');
@@ -449,6 +518,8 @@ class _StockScreenState extends State<StockScreen> {
     String weightUnit = p.weightUnit;
     ProductCategory category = p.category;
     bool isService = p.isService;
+    bool featured = p.featured;
+    bool isPublished = p.isPublished;
     final updated = await showDialog<Product>(context: context, builder: (dialogContext) => StatefulBuilder(
       builder: (context, setDialogState) => AlertDialog(
         title: const Text('Edit all product details'),
@@ -456,6 +527,9 @@ class _StockScreenState extends State<StockScreen> {
           TextField(controller: name, autofocus: true, decoration: const InputDecoration(labelText: 'Product name *')),
           const SizedBox(height: 10),
           TextField(controller: brand, decoration: const InputDecoration(labelText: 'Brand')),
+          const SizedBox(height: 10),
+          TextField(controller: description, minLines: 2, maxLines: 4,
+            decoration: const InputDecoration(labelText: 'Public website description')),
           const SizedBox(height: 10),
           DropdownButtonFormField<ProductCategory>(initialValue: category,
             decoration: const InputDecoration(labelText: 'Category'),
@@ -489,13 +563,15 @@ class _StockScreenState extends State<StockScreen> {
               onChanged: (v) => setDialogState(() => weightUnit = v ?? ''))),
           ]),
           SwitchListTile(contentPadding: EdgeInsets.zero, title: const Text('Service item (not physical stock)'), value: isService, onChanged: (v) => setDialogState(() => isService = v)),
-          const Text('Quantity is controlled through approved stock receipts, sales, and stock adjustments.', style: TextStyle(fontSize: 12)),
+          SwitchListTile(contentPadding: EdgeInsets.zero, title: const Text('Feature on the public Shop'), value: featured, onChanged: (v) => setDialogState(() => featured = v)),
+          SwitchListTile(contentPadding: EdgeInsets.zero, title: const Text('Publish this product on the public Shop'), subtitle: const Text('Unpublished products remain in private app inventory.'), value: isPublished, onChanged: (v) => setDialogState(() => isPublished = v)),
+          const Text('Quantity is controlled through approved stock receipts, sales, and stock adjustments. Public pages never show stock counts or availability.', style: TextStyle(fontSize: 12)),
         ]))),
         actions: [
           TextButton(onPressed: () => Navigator.pop(dialogContext), child: const Text('Cancel')),
           FilledButton(onPressed: () {
             final selling = int.tryParse(price.text.replaceAll(',', ''));
-            if (name.text.trim().isEmpty || selling == null) return;
+            if (name.text.trim().isEmpty || selling == null || selling < 0 || (isPublished && selling <= 0)) return;
             Navigator.pop(dialogContext, Product(
               id: p.id, name: name.text.trim(), brand: brand.text.trim(), category: category,
               costPrice: int.tryParse(cost.text.replaceAll(',', '')) ?? 0, sellingPrice: selling,
@@ -506,6 +582,7 @@ class _StockScreenState extends State<StockScreen> {
               size: double.tryParse(size.text), sizeUnit: sizeUnit.text.trim(),
               weight: double.tryParse(weight.text), weightUnit: weightUnit,
               imageUrls: p.imageUrls, isService: isService,
+              description: description.text.trim(), featured: featured, isPublished: isPublished,
             ));
           }, child: const Text('Save changes')),
         ],

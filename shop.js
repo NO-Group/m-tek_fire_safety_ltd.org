@@ -96,6 +96,13 @@ document.addEventListener("DOMContentLoaded", () => {
     return CAT_IMG[product.category] || PLACEHOLDER;
   }
 
+  function resolveImages(product) {
+    const supplied = Array.isArray(product.images) ? product.images : [];
+    const photos = supplied.filter((url) => typeof url === "string" && /^https:\/\//i.test(url))
+      .slice(0, 10).map((url) => resolveImage({ ...product, image: url }));
+    return photos.length ? [...new Set(photos)] : [resolveImage(product)];
+  }
+
   // Expose for debugging / tooling
   if (typeof window !== "undefined") {
     window.MTEK_IMG = { IMG, CAT_IMG, PLACEHOLDER, resolveImage };
@@ -151,8 +158,8 @@ document.addEventListener("DOMContentLoaded", () => {
   let modalQty = 1;
   let activeModalProduct = null;
 
-  const whatsappNumber = "2348033498452";
-  const orderEmail = "mtekfiresafetyltd@gmail.com";
+  const whatsappNumber = () => window.MTEK_SITE_CONTENT?.settings?.whatsappNumber || "2348033498452";
+  const orderEmail = () => window.MTEK_SITE_CONTENT?.settings?.email || "mtekfiresafetyltd@gmail.com";
 
   /* ---------------------------------------------------------------
      4. Helpers
@@ -235,11 +242,13 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   function productCardHTML(p) {
+    const photos = resolveImages(p);
     return `
       <article class="product-card reveal in-view" data-id="${escapeHtml(p.id)}">
         <div class="product-card-media">
           ${p.featured ? '<span class="product-card-badge">Featured</span>' : ""}
-          <img src="${escapeHtml(resolveImage(p))}" alt="${escapeHtml(p.name)}" loading="lazy" onerror="this.onerror=null;this.src=CAT_IMG[p.category]||PLACEHOLDER">
+          ${photos.length > 1 ? `<span class="product-photo-count">${photos.length} photos</span>` : ""}
+          <img src="${escapeHtml(photos[0])}" alt="${escapeHtml(p.name)}" loading="lazy" onerror="this.onerror=null;this.src=CAT_IMG[p.category]||PLACEHOLDER">
         </div>
         <div class="product-card-body">
           <span class="product-card-category">${escapeHtml(p.category)}</span>
@@ -456,9 +465,16 @@ document.addEventListener("DOMContentLoaded", () => {
     if (!p || !modalBody || !productModal || !modalBackdrop) return;
     activeModalProduct = p;
     modalQty = 1;
+    const photos = resolveImages(p);
     modalBody.innerHTML = `
-      <div class="modal-media">
-        <img src="${escapeHtml(resolveImage(p))}" alt="${escapeHtml(p.name)}" onerror="this.onerror=null;this.src=CAT_IMG[p.category]||PLACEHOLDER">
+      <div class="modal-gallery">
+        <div class="modal-media">
+          <img data-modal-main-image src="${escapeHtml(photos[0])}" alt="${escapeHtml(p.name)}" onerror="this.onerror=null;this.src=CAT_IMG[p.category]||PLACEHOLDER">
+        </div>
+        ${photos.length > 1 ? `<div class="modal-thumbnails" aria-label="More product photos">${photos.map((url, index) => `
+          <button type="button" class="modal-thumbnail${index === 0 ? ' active' : ''}" data-photo-index="${index}" aria-label="Show photo ${index + 1}" aria-pressed="${index === 0}">
+            <img src="${escapeHtml(url)}" alt="${escapeHtml(p.name)} photo ${index + 1}" loading="lazy">
+          </button>`).join('')}</div>` : ""}
       </div>
       <div class="modal-info">
         <span class="product-card-category">${escapeHtml(p.category)}</span>
@@ -490,6 +506,19 @@ document.addEventListener("DOMContentLoaded", () => {
     modalBackdrop.classList.add("visible");
     document.body.classList.add("no-scroll");
 
+    const mainImage = modalBody.querySelector('[data-modal-main-image]');
+    modalBody.querySelectorAll('[data-photo-index]').forEach((button) => {
+      button.addEventListener('click', () => {
+        const index = Number(button.getAttribute('data-photo-index'));
+        if (!Number.isInteger(index) || !photos[index]) return;
+        mainImage.src = photos[index];
+        modalBody.querySelectorAll('[data-photo-index]').forEach((thumbnail) => {
+          const active = thumbnail === button;
+          thumbnail.classList.toggle('active', active);
+          thumbnail.setAttribute('aria-pressed', String(active));
+        });
+      });
+    });
     const qtyValue = modalBody.querySelector(".qty-value");
     modalBody.querySelectorAll("[data-qty]").forEach((btn) => {
       btn.addEventListener("click", () => {
@@ -503,7 +532,7 @@ document.addEventListener("DOMContentLoaded", () => {
     });
     const wa = modalBody.querySelector("#modalWhatsApp");
     const msg = `Hello M-Tek Fire & Safety! I'm interested in: ${p.name} (${p.id})${p.price ? " at " + formatNaira(p.price) : ""} — quantity ${modalQty}. Please confirm this order and share delivery options.`;
-    wa.href = `https://wa.me/${whatsappNumber}?text=${encodeURIComponent(msg)}`;
+    wa.href = `https://wa.me/${whatsappNumber()}?text=${encodeURIComponent(msg)}`;
   }
 
   function closeModal() {
@@ -719,7 +748,7 @@ document.addEventListener("DOMContentLoaded", () => {
   if (checkoutWhatsAppBtn) {
     checkoutWhatsAppBtn.addEventListener("click", () => {
       if (!validateCustomerForm()) return;
-      const url = `https://wa.me/${whatsappNumber}?text=${encodeURIComponent(buildOrderSummary())}`;
+      const url = `https://wa.me/${whatsappNumber()}?text=${encodeURIComponent(buildOrderSummary())}`;
       window.open(url, "_blank");
     });
   }
@@ -729,7 +758,7 @@ document.addEventListener("DOMContentLoaded", () => {
       if (!validateCustomerForm()) return;
       const subject = encodeURIComponent("New Order – M-Tek Online Shop");
       const body = encodeURIComponent(buildOrderSummary());
-      window.location.href = `mailto:${orderEmail}?subject=${subject}&body=${body}`;
+      window.location.href = `mailto:${orderEmail()}?subject=${subject}&body=${body}`;
     });
   }
 

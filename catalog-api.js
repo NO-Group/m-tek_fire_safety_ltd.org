@@ -23,6 +23,8 @@
       category: CATEGORY_LABELS[categoryKey] || "Other",
       price: Number.isFinite(rawPrice) && rawPrice > 0 ? Math.round(rawPrice) : 0,
       image: typeof product?.image === "string" ? product.image : "",
+      images: Array.isArray(product?.images) ? product.images.filter((image) =>
+        typeof image === "string" && /^https:\/\//i.test(image)).slice(0, 10) : [],
       description: String(product?.description || product?.brand || ""),
       featured: product?.featured === true,
     };

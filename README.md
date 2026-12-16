@@ -24,7 +24,11 @@ The app's Supabase-backed `products` collection is the source of truth for publi
 
 The Shop refreshes its catalogue on opening, when the page regains focus, and periodically while open. It shows **Price on request** for products without a positive selling price. It does not display stock quantities or stock/availability status. Website checkout opens a WhatsApp or email order request; it does not reserve stock or record a sale in the app.
 
-`products.js` remains only as a legacy reference for the existing image-audit helper. The public Shop no longer loads it for product data or prices. Make catalogue, price, and inventory changes in the company app.
+CEO/Admin can manage the public website from the app's **Website** module: shared contact/social details, page headings and copy, the promotion banner, services, FAQs, and gallery images. Product descriptions, selling prices, up to 10 product/service photos, featured order, and publish/hide state are managed in Stock; product and stock records remain in Supabase. Published listings require a selling price greater than zero. A product hidden from the Shop remains in the private app inventory. Stock changes synchronize to the backend, but **quantity and availability are never returned to the public site**. Public pages render text as text (not injected HTML), and uploaded gallery images use public image URLs only.
+
+The public site reads the last published CMS snapshot from the protected `website_content` collection through `/api/site-content`. If no snapshot has been published yet, the checked-in `website-content.defaults.json` supplies the existing baseline; the app bundles an identical copy for first-time editing. Publishing is an authenticated, role-checked app action. The Shop and website content endpoints expose allowlisted public fields only.
+
+`products.js` remains only as a legacy reference for the existing image-audit helper. The public Shop no longer loads it for product data or prices. Make catalogue, price, inventory, gallery, service, and public-copy changes in the company app.
 
 ### Cloudflare Pages configuration
 

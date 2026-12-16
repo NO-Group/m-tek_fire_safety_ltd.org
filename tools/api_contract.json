@@ -499,6 +499,34 @@
       "probe": "empty",
       "writes": true,
       "guarded": true
+    },
+    {
+      "route": "GET /api/website/content",
+      "auth": "jwt",
+      "role": "any",
+      "keys": [
+        "content",
+        "updated_at",
+        "revision"
+      ],
+      "probe": "get",
+      "writes": false,
+      "guarded": false
+    },
+    {
+      "route": "POST /api/website/content",
+      "auth": "jwt",
+      "role": "ceo/admin",
+      "keys": [
+        "ok",
+        "content",
+        "updated_at",
+        "revision"
+      ],
+      "probe": "skip",
+      "writes": true,
+      "guarded": true,
+      "reason": "Publishes public content and would mutate the live website."
     }
   ]
 }

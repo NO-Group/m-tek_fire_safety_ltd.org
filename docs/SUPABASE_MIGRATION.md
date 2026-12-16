@@ -44,7 +44,7 @@ provisions, idempotently, before each deploy:
 
 | Object | Purpose |
 |---|---|
-| `public.mtek_docs(collection text, id text, doc jsonb, written_at)` | All 20 logical collections in one table, keyed by `(collection, id)` |
+| `public.mtek_docs(collection text, id text, doc jsonb, written_at)` | All 21 logical collections in one table, keyed by `(collection, id)` |
 | `public.mtek_next_serial(text)` | `INSERT … ON CONFLICT DO UPDATE … RETURNING` — one row lock, no duplicate paper-book serials |
 | `public.mtek_cas_update(text,text,jsonb,jsonb)` | Compare-and-swap: an update lands only if the row still holds the document the caller read. Restores MongoDB's atomic `$inc` semantics |
 | `public.mtek_doc_get(text,text)` / `mtek_doc_delete(text,text)` | Point reads/deletes by JSON body, so no user-supplied id is ever interpolated into a PostgREST URL filter |
@@ -159,9 +159,9 @@ naive `count(*) = 4` readiness check was wrong (§7).
 | URL | Response |
 |---|---|
 | `/health` | `{"ok":true,"version":"2026-09-19-office-suite1","storage":"supabase-postgres","collections":[…20…]}` |
-| `/health?deep=1` | `ok:true`, 20 real collections, all 8 serial books at `0`, `"serial_rpc":"ok"`, `"storage_roundtrip":"ok"` |
+| `/health?deep=1` | `ok:true`, 21 real collections, all 8 serial books at `0`, `"serial_rpc":"ok"`, `"storage_roundtrip":"ok"` |
 | `/health?deep=1&full=1` | `{"ok":true,…,"serial_rpc":"ok","storage_roundtrip":"ok","bootstrap_bytes":116}` — all 9 bootstrap collections read successfully |
-| `/health?deep=1?v=0407` (current) | `ok:true`, `storage:"supabase-postgres"`, **`"app_version":"0.4.0+7"`, `"app_build":7`** plus release URLs, 20 collections, all 8 serial books `0`, `"serial_rpc":"ok"`, `"storage_roundtrip":"ok"` |
+| `/health?deep=1?v=0407` (current) | `ok:true`, `storage:"supabase-postgres"`, **`"app_version":"0.4.0+7"`, `"app_build":7`** plus release URLs, 21 collections, all 8 serial books `0`, `"serial_rpc":"ok"`, `"storage_roundtrip":"ok"` |
 | `/api/bootstrap` (no token) | `{"error":"Missing bearer token"}` — Auth gate intact |
 
 `querySrv ENOTFOUND` no longer occurs. The `serial_rpc:"ok"` gate proves a
@@ -534,25 +534,26 @@ each of which fails the build on any mismatch:
 
 It runs in **both** CI paths: as step 1 of `deploy-edge.yml` and as step 0 of
 `ci/build-android.sh` (before Flutter is even installed), plus all the existing
-local gates (53 shim checks, static checks, session checks, esbuild, js-yaml,
+local gates (53 shim checks, static checks, session checks, website feed privacy checks, esbuild, js-yaml,
 `bash -n`, `node --check`).
 
 ### The exhaustive live sweep
 
-The authenticated E2E step now dispatches **47 of the 50 manifest routes** with
+The authenticated E2E step now dispatches **48 of the 52 manifest routes** with
 a real JWT:
 
-- **16 GET routes** — read-only, each called (with its declared query params)
+- **17 GET routes** — read-only, each called (with its declared query params)
   and asserted to return valid JSON containing every declared key.
 - **31 POST routes** — sent `{}` and asserted to return valid JSON, never a 5xx,
   never `Unknown API route`. A permanent gate proves **every dispatched probe is
   read-only**: a 4xx guard precedes *any* state-changing call, including the
   `ins`/`audit`/`notify`/`nextSerial` helpers that wrap collection writes.
-- **3 skipped, each with a reason in the manifest** —
+- **4 skipped, each with a reason in the manifest** —
   `POST /api/notifications/read-all` (would mark every real notification read),
-  `POST /api/settings` (unconditional audit event), and `POST /api/mils`
-  (would consume a real document serial and create phantom rows). All three are
-  covered by the shim harness and the static contract gate.
+  `POST /api/settings` (unconditional audit event), `POST /api/mils`
+  (would consume a real document serial and create phantom rows), and
+  `POST /api/website/content` (publishes changes to the live website). All four are
+  protected by the static contract gate; website content writes are role-checked.
 - The smoke account is promoted to `ceo` so all 7 CEO-only and 11
   CEO/Admin routes execute their handler bodies, not just a 403.
 - A new regression probe posts a poisoned `serials` map
@@ -631,11 +632,11 @@ longer produce a false-negative deploy gate.
 
 **Proven mechanically on every push:** all 50 routes exist and are named
 correctly; every client call has a server counterpart; every GET response has
-the keys the client expects; all 20 collections, 5 RPCs and their grants are
+the keys the client expects; all 21 collections, 5 RPCs and their grants are
 consistent; every operator used is implemented; all 8 version markers agree;
 no Mongo dependency/env var remains; no unguarded write or fire-and-forget
 write exists; serials cannot be set by a client; the docs snapshot is current.
-**Proven live on every deploy:** 47 of 50 routes execute against real Supabase
+**Proven live on every deploy:** 48 of 52 routes execute against real Supabase
 Postgres without a 5xx or an unknown-route error; deep health, serial RPC,
 storage round-trip, payment idempotency, document issuance and cleanup.
 

@@ -14,7 +14,7 @@ second database and no external DB secret.
 
 | Object | Purpose |
 |---|---|
-| `public.mtek_docs` | One row per record: `(collection, id, doc jsonb)`. All 20 logical collections (products, customers, sales, invoices, receipts, transactions, MILS, profiles, notifications, archive, settings, serials, …) |
+| `public.mtek_docs` | One row per record: `(collection, id, doc jsonb)`. All 21 logical collections (including the dedicated `website_content` snapshot) |
 | `public.mtek_next_serial(text)` | Atomic paper-book serial allocator (`INSERT … ON CONFLICT DO UPDATE … RETURNING`). Serials are only ever issued by the server — never from a device. |
 | `public.mtek_cas_update(text,text,jsonb,jsonb)` | Compare-and-swap so concurrent stock decrements cannot lose each other (MongoDB `$inc` parity). |
 | `public.mtek_doc_get(text,text)` / `mtek_doc_delete(text,text)` | Point reads/deletes by JSON body — no user-supplied id is ever put in a PostgREST URL filter. |
@@ -30,8 +30,10 @@ RLS is enabled, `anon` / `authenticated` are revoked, and only
 `SUPABASE_SERVICE_ROLE_KEY`) can read or write the table. The apps never touch
 Postgres directly — they go through `data-api` with their Supabase JWT.
 
-The HTTP contract of every `/api/...` route is unchanged, so **the existing
-APK does not need to be rebuilt** for this migration.
+The HTTP contract of the existing business `/api/...` routes is unchanged.
+The app now also includes a CEO/Admin website editor and product listing
+controls; rebuild the APK/EXE to use those additions. Website publishing uses
+revision checks so a stale editor cannot overwrite newer published content.
 
 ## Deploy / one-time setup
 
@@ -117,7 +119,7 @@ anonymously readable). Keep `APP_VERSION` in `index.ts` in sync with
 client, the SQL migration/RPC grants, the shim operators, all version markers
 and both CI workflows — 41 checks, any failure stops the build. It runs as step
 1 of `deploy-edge.yml` and step 0 of `ci/build-android.sh`. The deploy E2E also
-dispatches 47 of the 50 routes live with a real JWT; the 3 skipped
+dispatches 48 of the 52 routes live with a real JWT; the 4 skipped
 routes are the only ones that would write on an empty body, each with a
 reason recorded in the manifest. Every dispatched probe is proven read-only. See `docs/SUPABASE_MIGRATION.md` §9 for the exact coverage and the
 explicit list of what is still unproven. Adding a route, renaming a response

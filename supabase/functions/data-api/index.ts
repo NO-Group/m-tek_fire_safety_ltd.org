@@ -79,7 +79,7 @@ const STORAGE_COLLECTIONS = [
   'products', 'customers', 'sales', 'transactions', 'invoices', 'receipts',
   'invoice_payments', 'payment_vouchers', 'stock_adjustments', 'stock_receipts',
   'logs', 'archive', 'profiles', 'settings', 'serials', 'events',
-  'notifications', 'cloud_files', 'office_documents', 'office_files',
+  'notifications', 'cloud_files', 'office_documents', 'office_files', 'website_content',
 ];
 
 // ============================================================================
@@ -601,6 +601,7 @@ const coll = {
   cloudDocs: () => collection('cloud_files'),
   officeDocs: () => collection('office_documents'),
   officeFiles: () => collection('office_files'),
+  websiteContent: () => collection('website_content'),
   audit: () => collection('events'),
   notifications: () => collection('notifications'),
 };
@@ -1381,6 +1382,8 @@ Deno.serve(async (req: Request) => {
         let upserted = 0;
         for (const r of rows) {
           if (!r.id || !r.name) continue;
+          if (r.is_published === true && (!Number.isFinite(Number(r.selling_price)) || Number(r.selling_price) <= 0))
+            throw new HttpErr(400, 'A published product or service must have a selling price greater than zero');
           const productCollection = await coll.products();
           const normalizedName = String(r.name).trim().replace(/\s+/g, ' ');
           const duplicate = await productCollection.findOne({
@@ -1404,7 +1407,11 @@ Deno.serve(async (req: Request) => {
             weight_unit: ['mg', 'g', 'kg', 'tonne', 'oz', 'lb'].includes(String(r.weight_unit))
               ? String(r.weight_unit) : '',
             image_urls: Array.isArray(r.image_urls) ? r.image_urls.map(String).slice(0, 10) : [],
-            is_service: !!r.is_service, updated_at: now(),
+            is_service: !!r.is_service,
+            ...(typeof r.description === 'string' ? { description: r.description.trim().slice(0, 1200) } : {}),
+            ...(typeof r.featured === 'boolean' ? { featured: r.featured } : {}),
+            ...(typeof r.is_published === 'boolean' ? { is_published: r.is_published } : {}),
+            updated_at: now(),
           } }, { upsert: true });
           upserted++;
         }
@@ -1417,8 +1424,10 @@ Deno.serve(async (req: Request) => {
         requireRole(user, ['ceo', 'admin'], 'upload stock images');
         const b = await req.json();
         const productId = String(b.product_id ?? '').trim();
-        const images = Array.isArray(b.images) ? b.images.slice(0, 10) : [];
-        if (!productId || !images.length) throw new HttpErr(400, 'Product and image required');
+        const images = Array.isArray(b.images) ? b.images : [];
+        if (!/^[A-Za-z0-9_-]{1,80}$/.test(productId) || !images.length)
+          throw new HttpErr(400, 'A valid product ID and at least one image are required');
+        if (images.length > 10) throw new HttpErr(400, 'A product can have up to 10 images');
         // Images alone live in Supabase Storage. Product and transaction data
         // remain in the database. Ensure the dedicated public bucket exists.
         await fetch(`${SUPABASE_URL}/storage/v1/bucket`, {
@@ -1747,6 +1756,108 @@ Deno.serve(async (req: Request) => {
         return json({ ok: true, settings: await st.findOne({ _id: 'settings' }), serials: await peekSerials() });
       }
 
+      case 'GET /api/website/content': {
+        const row = await (await coll.websiteContent()).findOne({ _id: 'published' });
+        return json({ content: row?.content ?? null, updated_at: row?.updated_at ?? null, revision: Number(row?.revision ?? 0) });
+      }
+      case 'POST /api/website/content': {
+        requireRole(user, ['ceo', 'admin'], 'publish website content');
+        const b = await req.json();
+        const source = b?.content;
+        if (!source || typeof source !== 'object' || Array.isArray(source))
+          throw new HttpErr(400, 'Website content must be an object');
+
+        const settingKeys = new Set([
+          'businessName', 'tagline', 'mainPhone', 'branchPhone', 'whatsappNumber', 'email',
+          'mainAddress', 'branchAddress', 'openingHours', 'facebook', 'instagram', 'tiktok',
+          'mainPhoneDisplay', 'branchPhoneDisplay', 'announcement', 'siteTitle', 'seoDescription',
+        ]);
+        const pageKeys = new Set([
+          'homeHeroEyebrow', 'homeHeroTitle', 'homeHeroDescription', 'homeHeroImage', 'homeHeroImageAlt',
+          'homeAboutTitle', 'homeAboutDescription', 'aboutHeroTitle', 'aboutHeroDescription',
+          'productsHeroTitle', 'productsHeroDescription', 'servicesHeroTitle', 'servicesHeroDescription',
+          'servicesSectionTitle', 'galleryHeroTitle', 'galleryHeroDescription',
+          'contactHeroTitle', 'contactHeroDescription', 'contactMainOfficeTitle', 'contactBranchOfficeTitle',
+        ]);
+        const cleanMap = (input: unknown, maxValue: number, maxKeys: number, allowed: Set<string>) => {
+          if (input == null) return {};
+          if (typeof input !== 'object' || Array.isArray(input)) throw new HttpErr(400, 'Invalid website content section');
+          const entries = Object.entries(input as Record<string, unknown>);
+          if (entries.length > maxKeys) throw new HttpErr(400, 'Too many website content fields');
+          const out: Record<string, string> = {};
+          for (const [key, value] of entries) {
+            if (!allowed.has(key) || typeof value !== 'string')
+              throw new HttpErr(400, 'Website content contains an unsupported field');
+            out[key] = value.trim().slice(0, maxValue);
+          }
+          return out;
+        };
+        const cleanItems = (input: unknown, section: string) => {
+          if (input == null) return [];
+          if (!Array.isArray(input) || input.length > (section === 'gallery' ? 250 : 40))
+            throw new HttpErr(400, `Invalid ${section} list`);
+          const ids = new Set<string>();
+          return input.map((item: any, index: number) => {
+            if (!item || typeof item !== 'object' || Array.isArray(item)) throw new HttpErr(400, `Invalid ${section} item`);
+            const id = String(item.id ?? '').trim().slice(0, 80);
+            const title = String(item.title ?? '').trim().slice(0, 180);
+            if (!id || !title || !/^[A-Za-z0-9_-]+$/.test(id)) throw new HttpErr(400, `Every ${section} item needs a valid id and title`);
+            if (ids.has(id)) throw new HttpErr(400, `Duplicate ${section} id`);
+            ids.add(id);
+            return {
+              id, title,
+              description: String(item.description ?? '').trim().slice(0, 1200),
+              category: String(item.category ?? '').trim().slice(0, 80),
+              image: String(item.image ?? '').trim().slice(0, 1200),
+              imageAlt: String(item.imageAlt ?? '').trim().slice(0, 240),
+              tags: String(item.tags ?? '').trim().replace(/[^a-z0-9 _-]/gi, '').slice(0, 160),
+              active: item.active !== false,
+              sort: Number.isFinite(Number(item.sort)) ? Math.max(0, Math.trunc(Number(item.sort))) : index,
+            };
+          });
+        };
+        const content = {
+          settings: cleanMap(source.settings, 500, 80, settingKeys),
+          pages: cleanMap(source.pages, 2400, 160, pageKeys),
+          services: cleanItems(source.services, 'services'),
+          gallery: cleanItems(source.gallery, 'gallery'),
+          faqs: cleanItems(source.faqs, 'faqs'),
+        };
+        const encoded = JSON.stringify(content);
+        if (encoded.length > 480_000) throw new HttpErr(413, 'Website content is too large');
+        const expectedRevision = Number(b.expected_revision);
+        if (!Number.isInteger(expectedRevision) || expectedRevision < 0)
+          throw new HttpErr(400, 'Website revision is required');
+        const websiteCollection = await coll.websiteContent();
+        const existing = await websiteCollection.findOne({ _id: 'published' });
+        const currentRevision = Number(existing?.revision ?? 0);
+        if (expectedRevision !== currentRevision)
+          throw new HttpErr(409, 'Website content changed on another device. Reload before publishing.');
+        const updatedAt = now();
+        const nextRevision = currentRevision + 1;
+        if (existing) {
+          const revisionFilter = existing.revision == null
+            ? { revision: { $exists: false } }
+            : { revision: currentRevision };
+          const result = await websiteCollection.updateOne(
+            { _id: 'published', ...revisionFilter },
+            { $set: { content, updated_at: updatedAt, updated_by: user.uid, revision: nextRevision } },
+          );
+          if (!result.matchedCount)
+            throw new HttpErr(409, 'Website content changed on another device. Reload before publishing.');
+        } else {
+          try {
+            await websiteCollection.insertOne({
+              _id: 'published', content, updated_at: updatedAt, updated_by: user.uid, revision: nextRevision,
+            });
+          } catch {
+            throw new HttpErr(409, 'Website content was published from another device. Reload before publishing.');
+          }
+        }
+        await audit('website', 'publish-content', `${content.services.length} services, ${content.gallery.length} gallery items`, user);
+        return json({ ok: true, content, updated_at: updatedAt, revision: nextRevision });
+      }
+
       case 'GET /api/office-files': {
         const kind = String(url.searchParams.get('kind') ?? '');
         if (!['sheet', 'slide'].includes(kind)) throw new HttpErr(400, 'Invalid office file type');
@@ -2043,7 +2154,11 @@ Deno.serve(async (req: Request) => {
             weight_unit: ['mg', 'g', 'kg', 'tonne', 'oz', 'lb'].includes(String(r.weight_unit))
               ? String(r.weight_unit) : '',
             image_urls: Array.isArray(r.image_urls) ? r.image_urls.map(String).slice(0, 10) : [],
-            is_service: !!r.is_service, updated_at: now(),
+            is_service: !!r.is_service,
+            ...(typeof r.description === 'string' ? { description: r.description.trim().slice(0, 1200) } : {}),
+            ...(typeof r.featured === 'boolean' ? { featured: r.featured } : {}),
+            ...(typeof r.is_published === 'boolean' ? { is_published: r.is_published } : {}),
+            updated_at: now(),
           } }, { upsert: true });
           accepted.push(key);
         }
