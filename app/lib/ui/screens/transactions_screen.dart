@@ -7,6 +7,7 @@ import 'package:share_plus/share_plus.dart';
 import '../../core/format.dart' as fmt;
 import '../../core/theme.dart';
 import '../../data/models.dart';
+import '../../data/auth_store.dart';
 import '../../data/store.dart';
 import 'receipts_screen.dart';
 import '../widgets.dart';
@@ -197,23 +198,13 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
   }
 
   void _openTransaction(BuildContext context, Transaction t) {
-    // Every collected payment owns a receipt. Match both manually generated
-    // receipts (reference is the receipt number) and sale/invoice payments
-    // (receipt.forDoc is the transaction reference).
     final matches = AppStore.instance.receipts.where((receipt) =>
         receipt.number == t.reference || receipt.forDoc == t.reference).toList();
-    if (matches.isNotEmpty && !t.isReceivable && !t.isRefund) {
-      const ReceiptsScreen().previewReceipt(context, matches.last);
-      return;
-    }
-    _showDetail(context, t);
-  }
-
-  void _showDetail(BuildContext context, Transaction t) {
     showModalBottomSheet<void>(
       context: context,
       showDragHandle: true,
-      builder: (context) => Padding(
+      isScrollControlled: true,
+      builder: (sheetContext) => Padding(
         padding: const EdgeInsets.fromLTRB(24, 0, 24, 32),
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -227,10 +218,146 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
             _row('Date', fmt.fmtDateTime(t.date)),
             _row('Reference', t.reference),
             _row('Recorded in', 'Money ledger'),
+            if (matches.isNotEmpty && !t.isReceivable && !t.isRefund)
+              Align(
+                alignment: Alignment.centerLeft,
+                child: TextButton.icon(
+                  icon: const Icon(Icons.receipt_long_outlined),
+                  label: const Text('View receipt document'),
+                  onPressed: () {
+                    Navigator.pop(sheetContext);
+                    const ReceiptsScreen().previewReceipt(context, matches.last);
+                  },
+                ),
+              ),
+            if (t.editHistory.isNotEmpty) ...[
+              const Divider(),
+              Text('Edit history (${t.editHistory.length})', style: const TextStyle(fontWeight: FontWeight.w700)),
+              const SizedBox(height: 6),
+              for (final entry in t.editHistory.reversed.take(5))
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 8),
+                  child: Text(
+                    '${entry['edited_by_name'] ?? 'Staff'} · ${_historyDate(entry['edited_at'])}\n'
+                    '${_historyValue(entry['before'])} → ${_historyValue(entry['after'])}',
+                    style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant, fontSize: 12),
+                  ),
+                ),
+            ],
+            if (AuthStore.instance.isManagement &&
+                t.type == TxnType.salePayment && RegExp(r'^[0-9a-fA-F]{24}$').hasMatch(t.id)) ...[
+              const SizedBox(height: 8),
+              SizedBox(
+                width: double.infinity,
+                child: FilledButton.icon(
+                  icon: const Icon(Icons.edit_outlined),
+                  label: const Text('Edit transaction'),
+                  onPressed: () {
+                    Navigator.pop(sheetContext);
+                    _editTransaction(context, t);
+                  },
+                ),
+              ),
+            ],
           ],
         ),
       ),
     );
+  }
+
+  String _historyDate(Object? value) {
+    final date = DateTime.tryParse('$value')?.toLocal();
+    return date == null ? 'Date unavailable' : fmt.fmtDateTime(date);
+  }
+
+  String _historyValue(Object? value) {
+    if (value is! Map) return '—';
+    final amount = value['amount'];
+    final method = '${value['method'] ?? 'cash'}';
+    final date = DateTime.tryParse('${value['date'] ?? ''}');
+    return '${amount == null ? '—' : fmt.naira(int.tryParse('$amount') ?? 0)} · '
+        '${method[0].toUpperCase()}${method.substring(1)} · '
+        '${date == null ? '—' : fmt.fmtDate(date)}';
+  }
+
+  Future<void> _editTransaction(BuildContext context, Transaction txn) async {
+    final amountController = TextEditingController(text: txn.amount.toString());
+    var method = txn.method;
+    var date = txn.date;
+    final formKey = GlobalKey<FormState>();
+    final result = await showDialog<(int, PaymentMethod, DateTime)>(
+      context: context,
+      builder: (dialogContext) => StatefulBuilder(builder: (context, setDialogState) => AlertDialog(
+        title: const Text('Edit transaction'),
+        content: Form(
+          key: formKey,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              TextFormField(
+                controller: amountController,
+                keyboardType: TextInputType.number,
+                decoration: const InputDecoration(labelText: 'Amount (₦)'),
+                validator: (value) {
+                  final amount = int.tryParse(value?.trim() ?? '');
+                  return amount == null || amount <= 0 ? 'Enter an amount greater than zero' : null;
+                },
+              ),
+              const SizedBox(height: 12),
+              DropdownButtonFormField<PaymentMethod>(
+                value: method,
+                decoration: const InputDecoration(labelText: 'Payment method'),
+                items: [for (final item in PaymentMethod.values)
+                  DropdownMenuItem(value: item, child: Text(MethodIcon.label(item)))],
+                onChanged: (value) { if (value != null) setDialogState(() => method = value); },
+              ),
+              const SizedBox(height: 12),
+              OutlinedButton.icon(
+                icon: const Icon(Icons.calendar_today_outlined),
+                label: Text(fmt.fmtDate(date)),
+                onPressed: () async {
+                  final picked = await showDatePicker(
+                    context: context,
+                    initialDate: date,
+                    firstDate: DateTime(2000),
+                    lastDate: DateTime.now().add(const Duration(days: 365)),
+                  );
+                  if (picked != null) setDialogState(() => date = DateTime(
+                    picked.year, picked.month, picked.day, date.hour, date.minute));
+                },
+              ),
+            ],
+          ),
+        ),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(dialogContext), child: const Text('Cancel')),
+          FilledButton(
+            onPressed: () {
+              if (!formKey.currentState!.validate()) return;
+              Navigator.pop(dialogContext, (int.parse(amountController.text.trim()), method, date));
+            },
+            child: const Text('Save changes'),
+          ),
+        ],
+      )),
+    );
+    amountController.dispose();
+    if (result == null || !context.mounted) return;
+    try {
+      await AppStore.instance.editTransaction(
+        id: txn.id, amount: result.$1, method: result.$2, date: result.$3);
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Transaction updated. The previous values are in edit history.')),
+        );
+      }
+    } catch (error) {
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Could not edit transaction: $error')),
+        );
+      }
+    }
   }
 
   String _typeLabel(TxnType type) => switch (type) {

@@ -155,6 +155,16 @@
       "guarded": true
     },
     {
+      "route": "POST /api/transactions/edit",
+      "auth": "jwt",
+      "role": "ceo,admin",
+      "keys": [],
+      "probe": "skip",
+      "writes": true,
+      "guarded": true,
+      "reason": "Would modify a real transaction and linked receipt; requires a valid transaction id and edited values."
+    },
+    {
       "route": "POST /api/products/upsert",
       "auth": "jwt",
       "role": "ceo, admin",

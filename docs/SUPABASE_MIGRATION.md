@@ -494,7 +494,7 @@ a build-failing gate. Nothing can drift silently again.
 
 | Surface | Count | Where it is listed |
 | --- | --- | --- |
-| HTTP routes (method + path) | **53** (18 GET, 35 POST) | `tools/api_contract.json` |
+| HTTP routes (method + path) | **54** (18 GET, 36 POST) | `tools/api_contract.json` |
 | Client `/api` literals | **40** | scanned from `app/lib/**/*.dart` |
 | Contract response keys for GET routes | **18 routes** | manifest `keys` |
 | Logical collections (`coll.X()`) | **21** = `STORAGE_COLLECTIONS` | `index.ts` |
@@ -509,7 +509,7 @@ a build-failing gate. Nothing can drift silently again.
 `tools/contract_audit.py` (stdlib only, no dependencies) performs **53 checks**,
 each of which fails the build on any mismatch:
 
-1. `tools/api_contract.json` equals the 53 routes actually declared in
+1. `tools/api_contract.json` equals the 54 routes actually declared in
    `index.ts` — no added, removed, duplicated or malformed route.
 2. Every GET route's declared response keys equal the server's real first-level
    `json({...})` keys (brace-aware parser, not a grep).
@@ -539,7 +539,7 @@ local gates (53 shim checks, static checks, session checks, website feed privacy
 
 ### The exhaustive live sweep
 
-The authenticated E2E step now dispatches **49 of the 53 manifest routes** with
+The authenticated E2E step now dispatches **49 of the 54 manifest routes** with
 a real JWT:
 
 - **18 GET routes** — read-only, each called (with its declared query params)
@@ -630,13 +630,13 @@ longer produce a false-negative deploy gate.
 
 ### What this proves — and what it cannot
 
-**Proven mechanically on every push:** all 53 routes exist and are named
+**Proven mechanically on every push:** all 54 routes exist and are named
 correctly; every client call has a server counterpart; every GET response has
 the keys the client expects; all 21 collections, 5 RPCs and their grants are
 consistent; every operator used is implemented; all 8 version markers agree;
 no Mongo dependency/env var remains; no unguarded write or fire-and-forget
 write exists; serials cannot be set by a client; the docs snapshot is current.
-**Proven live on every deploy:** 49 of 53 routes execute against real Supabase
+**Proven live on every deploy:** 49 of 54 routes execute against real Supabase
 Postgres without a 5xx or an unknown-route error; deep health, serial RPC,
 storage round-trip, payment idempotency, document issuance and cleanup.
 
