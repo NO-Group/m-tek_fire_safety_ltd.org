@@ -8,9 +8,18 @@ async function loadFunction(path) {
 
 const site = await loadFunction('functions/api/site-content.js');
 const catalogue = await loadFunction('functions/api/catalog.js');
+const siteContentClient = await readFile(new URL('../site-content.js', import.meta.url), 'utf8');
+const websiteDefaults = JSON.parse(await readFile(new URL('../website-content.defaults.json', import.meta.url), 'utf8'));
+const appWebsiteDefaults = JSON.parse(await readFile(new URL('../app/assets/website/website-content.defaults.json', import.meta.url), 'utf8'));
+assert.equal(JSON.stringify(websiteDefaults), JSON.stringify(appWebsiteDefaults));
+assert.equal(websiteDefaults.pages.homeHeroImage, 'assets/img/company/mtek-branded-extinguisher.jpg');
+assert.equal(JSON.stringify(websiteDefaults).includes('mtek-branded-extinguisher.webp'), false);
+assert.match(siteContentClient, /candidate === "assets\/img\/company\/mtek-branded-extinguisher\.webp"/);
+assert.match(siteContentClient, /candidate = "assets\/img\/company\/mtek-branded-extinguisher\.jpg"/);
 const originalFetch = globalThis.fetch;
 const originalWindow = globalThis.window;
 const originalDocument = globalThis.document;
+const originalNodeFilter = globalThis.NodeFilter;
 
 try {
   const privateWebsiteDoc = {
@@ -97,11 +106,51 @@ try {
   } });
   assert.equal(websiteUpstreamFailure.status, 503);
   assert.equal((await websiteUpstreamFailure.json()).error, 'site_content_unavailable');
-  console.log('Website content feed and shared Supabase catalogue proxy tests passed');
+
+  const heroImage = {
+    src: '', alt: '',
+    getAttribute(name) {
+      return ({ 'data-site-image': 'pages.homeHeroImage', 'data-site-alt': 'pages.homeHeroImageAlt' })[name] ?? null;
+    },
+    setAttribute(name, value) { this[name] = value; },
+  };
+  globalThis.NodeFilter = { SHOW_TEXT: 4 };
+  globalThis.window = {
+    location: { pathname: '/' },
+    setInterval() {},
+    addEventListener() {},
+  };
+  globalThis.document = {
+    body: {},
+    documentElement: { dataset: {} },
+    visibilityState: 'visible',
+    addEventListener() {},
+    querySelectorAll(selector) { return selector === '[data-site-image]' ? [heroImage] : []; },
+    querySelector() { return null; },
+    getElementById() { return null; },
+    createTreeWalker() { return { nextNode() { return null; } }; },
+  };
+  globalThis.fetch = async (url) => {
+    assert.equal(url, '/api/site-content');
+    return new Response(JSON.stringify({ content: {
+      settings: {}, pages: {
+        homeHeroImage: 'assets/img/company/mtek-branded-extinguisher.webp',
+        homeHeroImageAlt: 'M-Tek extinguisher',
+      }, services: [], faqs: [], gallery: [],
+    } }), { status: 200, headers: { 'Content-Type': 'application/json' } });
+  };
+  await loadFunction('site-content.js');
+  await new Promise((resolve) => setTimeout(resolve, 0));
+  assert.equal(heroImage.src, 'assets/img/company/mtek-branded-extinguisher.jpg');
+  assert.equal(heroImage.alt, 'M-Tek extinguisher');
+
+  console.log('Website content feed, legacy hero-image migration, and shared Supabase catalogue proxy tests passed');
 } finally {
   globalThis.fetch = originalFetch;
   if (originalWindow === undefined) delete globalThis.window;
   else globalThis.window = originalWindow;
   if (originalDocument === undefined) delete globalThis.document;
   else globalThis.document = originalDocument;
+  if (originalNodeFilter === undefined) delete globalThis.NodeFilter;
+  else globalThis.NodeFilter = originalNodeFilter;
 }

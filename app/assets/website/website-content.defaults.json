@@ -22,7 +22,7 @@
     "homeHeroEyebrow": "Kaduna, Nigeria · Since 2012",
     "homeHeroTitle": "Certified fire safety, security & solar solutions for homes and businesses.",
     "homeHeroDescription": "M-Tek Fire & Safety Ltd is a certified supplier and service provider of fire safety, security and solar equipment — delivering professional, standard-compliant solutions across Nigeria.",
-    "homeHeroImage": "assets/img/company/mtek-branded-extinguisher.webp",
+    "homeHeroImage": "assets/img/company/mtek-branded-extinguisher.jpg",
     "homeHeroImageAlt": "M-Tek Fire & Safety Ltd branded fire extinguisher on the company premises",
     "homeAboutTitle": "Protecting lives and property since 2012",
     "homeAboutDescription": "Incorporated on 5th December 2012 (RC: 1082534), M-Tek Fire & Safety Ltd provides fire safety, security and solar products and services across Nigeria.",
@@ -175,7 +175,7 @@
       "description": "M-Tek branded fire extinguisher photographed on the company premises",
       "active": true,
       "sort": 6,
-      "image": "assets/img/company/mtek-branded-extinguisher.webp",
+      "image": "assets/img/company/mtek-branded-extinguisher.jpg",
       "imageAlt": "M-Tek branded 12kg ABC powder fire extinguisher",
       "title": "Equipment",
       "tags": "company fire"
@@ -208,7 +208,7 @@
       "description": "M-Tek branded fire extinguisher on company premises",
       "active": true,
       "sort": 9,
-      "image": "assets/img/company/mtek-branded-extinguisher.webp",
+      "image": "assets/img/company/mtek-branded-extinguisher.jpg",
       "imageAlt": "M-Tek branded fire extinguisher",
       "title": "M-Tek Branded Extinguisher",
       "tags": "company fire"
