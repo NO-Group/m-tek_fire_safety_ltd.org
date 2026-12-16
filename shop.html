@@ -4,14 +4,15 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Shop Online | M-Tek Fire & Safety Ltd — Fire, Safety, Security & Solar Equipment</title>
-  <meta name="description" content="Browse 358 fire safety, security, solar, PPE and alarm products from M-Tek Fire & Safety Ltd. Add to cart and checkout via WhatsApp or email.">
+  <meta name="description" content="Browse M-Tek Fire & Safety Ltd’s live fire safety, security, solar, PPE and alarm catalogue. Add to cart and request an order by WhatsApp or email.">
   <link rel="icon" href="assets/img/favicon-32.png" sizes="32x32">
   <link rel="icon" href="assets/img/favicon-64.png" sizes="64x64">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css">
-  <script src="products.js" defer></script>
+  <script src="catalog-api.js" defer></script>
+  <script src="site-content.js" defer></script>
   <script src="script.js" defer></script>
   <script src="shop.js" defer></script>
 </head>
@@ -23,7 +24,7 @@
         <img src="assets/img/logo-256.png" alt="M-Tek Fire & Safety Ltd logo">
         <div class="brand-text">
           <span class="brand-name">M-TEK FIRE &amp; SAFETY LTD</span>
-          <span class="brand-tagline">Fire Safety · Security · Solar</span>
+          <span class="brand-tagline" data-site-text="settings.tagline">Fire Safety · Security · Solar</span>
         </div>
       </a>
       <nav class="main-nav">
@@ -32,7 +33,7 @@
         <a href="products.html" class="nav-link">Products</a>
         <a href="services.html" class="nav-link">Services</a>
         <a href="gallery.html" class="nav-link">Gallery</a>
-        <a href="shop.html" class="nav-link active" hidden aria-hidden="true" tabindex="-1">Shop</a>
+        <a href="shop.html" class="nav-link active">Shop</a>
         <a href="contact.html" class="nav-link">Contact</a>
       </nav>
       <div class="header-actions">
@@ -53,7 +54,7 @@
       <a href="products.html" class="nav-link">Products</a>
       <a href="services.html" class="nav-link">Services</a>
       <a href="gallery.html" class="nav-link">Gallery</a>
-      <a href="shop.html" class="nav-link active" hidden aria-hidden="true" tabindex="-1">Shop Online</a>
+      <a href="shop.html" class="nav-link active">Shop Online</a>
       <a href="contact.html" class="nav-link">Contact</a>
     </nav>
     <a href="https://wa.me/2348033498452" target="_blank" rel="noopener noreferrer" class="btn btn-whatsapp btn-block mobile-cta">Chat on WhatsApp</a>
@@ -70,7 +71,7 @@
         <h1>Shop fire safety, security &amp; solar equipment online</h1>
         <p class="lead">Browse M-Tek's curated range of extinguishers, safety gear, security devices, solar equipment, alarms and surveillance. Add to cart, then checkout via WhatsApp or email.</p>
         <div class="shop-stats">
-          <span class="shop-stat"><strong>358</strong> catalogue products</span>
+          <span class="shop-stat"><strong data-catalog-total>—</strong> catalogue products</span>
           <span class="shop-stat"><strong>5</strong> categories</span>
           <span class="shop-stat"><strong>Fast</strong> nationwide delivery</span>
           <span class="shop-stat"><strong>Secure</strong> WhatsApp / email checkout</span>
@@ -130,7 +131,7 @@
 
         <div class="info-card mt-4 reveal" style="border-left-color:var(--gold-500);">
           <h3>💡 Ordering made simple</h3>
-          <p style="margin-bottom:.4rem;">Prices are indicative — final confirmation, availability and delivery cost are sent after we review your order.</p>
+          <p style="margin-bottom:.4rem;">Displayed prices are indicative; M-Tek will confirm your order and delivery cost after review.</p>
           <p style="margin-bottom:0;">Prefer to talk? Call <a href="tel:08033498452"><strong>0803 349 8452</strong></a> or <a href="https://wa.me/2348033498452" target="_blank" rel="noopener noreferrer"><strong>chat with us on WhatsApp</strong></a> for bulk and institutional pricing.</p>
         </div>
       </div>
@@ -151,7 +152,7 @@
           <span>Subtotal</span>
           <strong id="cartTotal">₦0</strong>
         </div>
-        <p class="cart-note">Prices and availability are indicative. Final confirmation will be sent after we review your order.</p>
+        <p class="cart-note">Displayed prices are indicative. M-Tek will confirm your order after review.</p>
       </div>
       <form class="cart-checkout" id="checkoutForm">
         <h3>Customer details</h3>
@@ -194,13 +195,13 @@
         <img src="assets/img/logo-256.png" class="footer-brand-img" alt="M-Tek Fire & Safety Ltd logo">
         <p>Certified fire safety, security &amp; solar equipment supplier in Kaduna, Nigeria — sales, installation, refilling, maintenance, consultancy and training since 2012.</p>
         <div class="footer-social">
-          <a href="https://www.facebook.com/MtekFireLtd" target="_blank" rel="noopener noreferrer" class="social-link social-facebook">
+          <a data-site-social="facebook" href="https://www.facebook.com/MtekFireLtd" target="_blank" rel="noopener noreferrer" class="social-link social-facebook">
             <svg viewBox="0 0 24 24" fill="#1877F2"><path d="M22.675 0H1.325C.593 0 0 .593 0 1.326v21.348C0 23.406.593 24 1.325 24h11.495v-9.294H9.691v-3.622h3.129V8.413c0-3.1 1.893-4.788 4.658-4.788 1.325 0 2.464.099 2.796.143v3.24l-1.918.001c-1.504 0-1.795.716-1.795 1.763v2.313h3.587l-.467 3.622h-3.12V24h6.116C23.406 24 24 23.406 24 22.674V1.326C24 .593 23.406 0 22.675 0z"/></svg><span>Facebook</span>
           </a>
-          <a href="https://www.instagram.com/mtek.ltd" target="_blank" rel="noopener noreferrer" class="social-link social-instagram">
+          <a data-site-social="instagram" href="https://www.instagram.com/mtek.ltd" target="_blank" rel="noopener noreferrer" class="social-link social-instagram">
             <svg viewBox="0 0 24 24" fill="#E1306C"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 1.17.056 1.97.24 2.427.402a4.92 4.92 0 0 1 1.782 1.153 4.92 4.92 0 0 1 1.153 1.782c.162.457.346 1.256.402 2.427.058 1.266.07 1.646.07 4.85s-.012 3.584-.07 4.85c-.056 1.17-.24 1.97-.402 2.427a4.92 4.92 0 0 1-1.153 1.782 4.92 4.92 0 0 1-1.782 1.153c-.457.162-1.256.346-2.427.402-1.266.058-1.646.07-4.85.07s-3.584-.012-4.85-.07c-1.17-.056-1.97-.24-2.427-.402a4.92 4.92 0 0 1-1.782-1.153 4.92 4.92 0 0 1-1.153-1.782c-.162-.457-.346-1.256-.402-2.427C2.175 15.747 2.163 15.367 2.163 12s.012-3.584.07-4.85c.056-1.17.24-1.97.402-2.427a4.92 4.92 0 0 1 1.153-1.782 4.92 4.92 0 0 1 1.782-1.153c.457-.162 1.256-.346 2.427-.402C8.416 2.175 8.796 2.163 12 2.163zm0 10.162A4 4 0 1 1 16 12a4 4 0 0 1-4 4zm6.406-8.73a1 1 0 1 1-2 0 1 1 0 0 1 2 0z"/></svg><span>Instagram</span>
           </a>
-          <a href="https://www.tiktok.com/@mtekfiresafety" target="_blank" rel="noopener noreferrer" class="social-link social-tiktok">
+          <a data-site-social="tiktok" href="https://www.tiktok.com/@mtekfiresafety" target="_blank" rel="noopener noreferrer" class="social-link social-tiktok">
             <svg viewBox="0 0 24 24" fill="#25F4EE"><path d="M12.5 3c.03 1.1.3 2.1.85 3 .6.97 1.5 1.7 2.65 2.05v3.1c-.9 0-1.78-.2-2.6-.62v6.1a6.03 6.03 0 1 1-6.03-6.03c.32 0 .65.03.97.08v3.1a3.03 3.03 0 1 0 2.06 2.85V3h2.1z"/></svg><span>TikTok</span>
           </a>
         </div>
@@ -213,7 +214,7 @@
           <li><a href="products.html">Products</a></li>
           <li><a href="services.html">Services</a></li>
           <li><a href="gallery.html">Gallery</a></li>
-          <li hidden><a href="shop.html" hidden aria-hidden="true" tabindex="-1">Shop Online</a></li>
+          <li><a href="shop.html">Shop Online</a></li>
           <li><a href="contact.html">Contact</a></li>
           <li><a href="terms.html">Terms &amp; Conditions</a></li>
           <li><a href="privacy.html">Privacy Policy</a></li>
@@ -227,13 +228,13 @@
           <li><a href="services.html">Refilling &amp; Maintenance</a></li>
           <li><a href="services.html">Fire Safety Training</a></li>
           <li><a href="services.html">Consultancy &amp; Risk Assessment</a></li>
-          <li hidden><a href="shop.html" hidden aria-hidden="true" tabindex="-1">Shop Fire Equipment</a></li>
+          <li><a href="shop.html">Shop Fire Equipment</a></li>
         </ul>
       </div>
       <div>
         <h3>Contact Us</h3>
         <p><strong>Head Office — Kaduna</strong><br>YY 12, Kazaure Road, By Lagos Street Roundabout<br>Tel: <a href="tel:08033498452">08033498452</a></p>
-        <p><strong>Branch Office — Kaduna</strong><br>Plot 45, Sir Patrick Ibrahim Yakowa Way, By Milton School, Kamazou<br>Tel: <a href="tel:08170577595">08170577595</a></p>
+        <p><strong>Branch Office — Kaduna</strong><br>Plot 45, Sir Patrick Ibrahim Yakowa Way, By Milton School, Kamazou<br>Tel: <a data-site-phone-type="branch" href="tel:08170577595">08170577595</a></p>
         <p>Email: <a href="mailto:mtekfiresafetyltd@gmail.com">mtekfiresafetyltd@gmail.com</a></p>
       </div>
     </div>

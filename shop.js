@@ -1,34 +1,17 @@
 /* ==========================================================================
-   M-TEK FIRE & SAFETY LTD — Shop & cart
-   Product data lives in products.js (edit that file to update the catalogue).
+   M-TEK FIRE & SAFETY LTD — Live shop & cart
+   Products and selling prices load from the company's Supabase-backed app.
    ========================================================================== */
 
 document.addEventListener("DOMContentLoaded", () => {
-  // products.js declares `const MTEK_PRODUCTS` (a global lexical binding).
-  // Read it defensively — it is exposed both as a bare identifier and on window.
   let products = [];
-  try {
-    if (typeof window !== "undefined" && Array.isArray(window.MTEK_PRODUCTS)) {
-      products = window.MTEK_PRODUCTS;
-    } else if (typeof MTEK_PRODUCTS !== "undefined") {
-      products = MTEK_PRODUCTS;
-    }
-  } catch (e) {
-    products = [];
-  }
+  let catalogueState = "loading";
 
   /* ---------------------------------------------------------------
-     1. Product photography — per-product `image` + smart fallback
-        WORKFLOW FOR NEW PICTURES:
-        1) Upload the photo to assets/products/  (e.g. "DCP 6kg Bajik I.jpg")
-        2) In products.js set the product's `image` to that path:
-           image: "assets/products/DCP 6kg Bajik I.jpg"
-        3) shop.js will use `product.image` verbatim (encoded). If `image`
-           is empty/null, the keyword fallback below keeps a sensible
-           placeholder so nothing breaks.
-        Keep explicit product image paths pointed at valid files in
-        assets/products/. Missing or empty paths use the keyword/category
-        fallbacks below.
+     1. Product photography — app image URL + local fallback
+        Product images uploaded in the company app are returned in the live
+        catalogue feed. Missing images use the keyword/category fallbacks
+        below, which point to local assets/products/ files.
   --------------------------------------------------------------- */
   // Use encodeURI so filenames with spaces / parentheses work in the browser.
   const IMG = (file) => encodeURI("assets/products/" + file);
@@ -113,6 +96,13 @@ document.addEventListener("DOMContentLoaded", () => {
     return CAT_IMG[product.category] || PLACEHOLDER;
   }
 
+  function resolveImages(product) {
+    const supplied = Array.isArray(product.images) ? product.images : [];
+    const photos = supplied.filter((url) => typeof url === "string" && /^https:\/\//i.test(url))
+      .slice(0, 10).map((url) => resolveImage({ ...product, image: url }));
+    return photos.length ? [...new Set(photos)] : [resolveImage(product)];
+  }
+
   // Expose for debugging / tooling
   if (typeof window !== "undefined") {
     window.MTEK_IMG = { IMG, CAT_IMG, PLACEHOLDER, resolveImage };
@@ -162,12 +152,14 @@ document.addEventListener("DOMContentLoaded", () => {
   }
   let searchQuery = "";
   let sortMode = "featured";
-  let cart = loadCart();
+  let cart = [];
+  let hasLoadedCatalog = false;
+  let refreshFailed = false;
   let modalQty = 1;
   let activeModalProduct = null;
 
-  const whatsappNumber = "2348033498452";
-  const orderEmail = "mtekfiresafetyltd@gmail.com";
+  const whatsappNumber = () => window.MTEK_SITE_CONTENT?.settings?.whatsappNumber || "2348033498452";
+  const orderEmail = () => window.MTEK_SITE_CONTENT?.settings?.email || "mtekfiresafetyltd@gmail.com";
 
   /* ---------------------------------------------------------------
      4. Helpers
@@ -175,6 +167,16 @@ document.addEventListener("DOMContentLoaded", () => {
   function formatNaira(amount) {
     if (amount === null || amount === undefined || isNaN(amount) || amount <= 0) return "Price on request";
     return "₦" + amount.toLocaleString("en-NG");
+  }
+
+  function escapeHtml(value) {
+    return String(value ?? "").replace(/[&<>"']/g, (character) => ({
+      "&": "&amp;",
+      "<": "&lt;",
+      ">": "&gt;",
+      "\"": "&quot;",
+      "'": "&#39;",
+    })[character]);
   }
 
   function saveCart() {
@@ -240,22 +242,24 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   function productCardHTML(p) {
+    const photos = resolveImages(p);
     return `
-      <article class="product-card reveal in-view" data-id="${p.id}">
+      <article class="product-card reveal in-view" data-id="${escapeHtml(p.id)}">
         <div class="product-card-media">
           ${p.featured ? '<span class="product-card-badge">Featured</span>' : ""}
-          <img src="${resolveImage(p)}" alt="${p.name}" loading="lazy" onerror="this.onerror=null;this.src=CAT_IMG[p.category]||PLACEHOLDER">
+          ${photos.length > 1 ? `<span class="product-photo-count">${photos.length} photos</span>` : ""}
+          <img src="${escapeHtml(photos[0])}" alt="${escapeHtml(p.name)}" loading="lazy" onerror="this.onerror=null;this.src=CAT_IMG[p.category]||PLACEHOLDER">
         </div>
         <div class="product-card-body">
-          <span class="product-card-category">${p.category}</span>
-          <h3 class="product-card-title">${p.name}</h3>
+          <span class="product-card-category">${escapeHtml(p.category)}</span>
+          <h3 class="product-card-title">${escapeHtml(p.name)}</h3>
           <div class="product-card-price">${formatNaira(p.price)}</div>
-          <p class="product-card-desc">${p.description || ""}</p>
+          <p class="product-card-desc">${escapeHtml(p.description || "")}</p>
           <div class="product-card-footer">
-            <button class="btn btn-primary add-to-cart" data-id="${p.id}">
+            <button class="btn btn-primary add-to-cart" data-id="${escapeHtml(p.id)}">
               Add to Cart
             </button>
-            <button class="btn-icon quick-view" data-id="${p.id}" title="Quick view" aria-label="Quick view">
+            <button class="btn-icon quick-view" data-id="${escapeHtml(p.id)}" title="Quick view" aria-label="Quick view">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7-11-7-11-7z"/><circle cx="12" cy="12" r="3"/></svg>
             </button>
           </div>
@@ -290,8 +294,18 @@ document.addEventListener("DOMContentLoaded", () => {
 
   function renderProducts() {
     if (!productGrid) return;
-    const list = getFilteredProducts();
+    if (catalogueState === "loading") {
+      if (resultsCount) resultsCount.textContent = "Loading current catalogue…";
+      productGrid.innerHTML = '<div class="no-results"><h3>Loading products…</h3><p>Refreshing the current M-Tek catalogue and prices.</p></div>';
+      return;
+    }
+    if (catalogueState === "error") {
+      if (resultsCount) resultsCount.textContent = "Live catalogue unavailable";
+      productGrid.innerHTML = '<div class="no-results"><h3>We could not load current prices.</h3><p>Please try again shortly or <a href="contact.html">contact M-Tek for a quote</a>.</p></div>';
+      return;
+    }
 
+    const list = getFilteredProducts();
     if (resultsCount) {
       resultsCount.textContent = `${list.length} product${list.length === 1 ? "" : "s"}${
         currentCategory !== "All" ? " in " + currentCategory : ""
@@ -302,8 +316,8 @@ document.addEventListener("DOMContentLoaded", () => {
       productGrid.innerHTML = `
         <div class="no-results">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35" stroke-linecap="round"/><path d="M8 11h6M11 8v6" stroke-linecap="round"/></svg>
-          <h3>No products found</h3>
-          <p>Try a different search term or category.</p>
+          <h3>${products.length ? "No products found" : "The catalogue is being updated"}</h3>
+          <p>${products.length ? "Try a different search term or category." : "Please check back soon or contact M-Tek for a quote."}</p>
         </div>`;
       return;
     }
@@ -314,20 +328,80 @@ document.addEventListener("DOMContentLoaded", () => {
   function renderTopPicks() {
     if (!topPicksTrack) return;
     const topPicks = products.filter((p) => p.featured).slice(0, 12);
+    const section = document.getElementById("top-picks");
+    if (section) section.hidden = topPicks.length === 0;
     topPicksTrack.innerHTML = topPicks
       .map(
         (p) => `
-        <article class="top-pick-card" data-id="${p.id}">
-          <img src="${resolveImage(p)}" alt="${p.name}" loading="lazy" onerror="this.onerror=null;this.src=CAT_IMG[p.category]||PLACEHOLDER">
+        <article class="top-pick-card" data-id="${escapeHtml(p.id)}">
+          <img src="${escapeHtml(resolveImage(p))}" alt="${escapeHtml(p.name)}" loading="lazy" onerror="this.onerror=null;this.src=CAT_IMG[p.category]||PLACEHOLDER">
           <div class="top-pick-body">
-            <h3 class="top-pick-title">${p.name}</h3>
+            <h3 class="top-pick-title">${escapeHtml(p.name)}</h3>
             <div class="top-pick-price">${formatNaira(p.price)}</div>
-            <p>${p.description || ""}</p>
-            <button class="btn btn-primary btn-sm add-to-cart" data-id="${p.id}">Add to Cart</button>
+            <p>${escapeHtml(p.description || "")}</p>
+            <button class="btn btn-primary btn-sm add-to-cart" data-id="${escapeHtml(p.id)}">Add to Cart</button>
           </div>
         </article>`
       )
       .join("");
+  }
+
+  async function refreshCatalogue(force = false) {
+    const firstLoad = !hasLoadedCatalog;
+    if (firstLoad) {
+      catalogueState = "loading";
+      renderProducts();
+    }
+
+    try {
+      if (!window.MTEK_CATALOG_API) throw new Error("Catalogue API client is missing.");
+      const latest = await window.MTEK_CATALOG_API.load(force);
+      const changed = JSON.stringify(latest) !== JSON.stringify(products);
+
+      if (firstLoad) cart = loadCart();
+      products = latest;
+      catalogueState = "ready";
+      hasLoadedCatalog = true;
+      window.MTEK_CATALOG_API.updateSummaries(products);
+
+      const currentById = new Map(products.map((product) => [String(product.id), product]));
+      const previousCart = cart;
+      cart = previousCart.flatMap((item) => {
+        const current = currentById.get(String(item.id));
+        if (!current) return [];
+        return [{
+          ...item,
+          name: current.name,
+          price: current.price,
+          image: resolveImage(current),
+        }];
+      });
+      if (JSON.stringify(previousCart) !== JSON.stringify(cart)) saveCart();
+
+      if (changed || firstLoad || refreshFailed) {
+        renderCategoryChips();
+        renderTopPicks();
+        renderProducts();
+      }
+      refreshFailed = false;
+      renderCart();
+    } catch (error) {
+      if (firstLoad) {
+        catalogueState = "error";
+        products = [];
+        renderCategoryChips();
+        renderTopPicks();
+        renderProducts();
+        renderCart();
+      } else {
+        refreshFailed = true;
+        if (resultsCount) {
+          resultsCount.textContent = "Could not refresh current prices. Displayed prices may have changed; please confirm with M-Tek.";
+        }
+      }
+      // Keep the last successful catalogue snapshot visible during a temporary
+      // outage, but clearly flag that its prices may be stale.
+    }
   }
 
   function renderCart() {
@@ -351,10 +425,10 @@ document.addEventListener("DOMContentLoaded", () => {
         const lineTotal = (item.price || 0) * item.qty;
         total += lineTotal;
         return `
-          <div class="cart-item" data-id="${item.id}">
-            <img src="${item.image}" alt="${item.name}" onerror="this.onerror=null;this.src=PLACEHOLDER">
+          <div class="cart-item" data-id="${escapeHtml(item.id)}">
+            <img src="${escapeHtml(item.image)}" alt="${escapeHtml(item.name)}" onerror="this.onerror=null;this.src=PLACEHOLDER">
             <div class="cart-item-details">
-              <p class="cart-item-title">${item.name}</p>
+              <p class="cart-item-title">${escapeHtml(item.name)}</p>
               <p class="cart-item-meta">${formatNaira(item.price)} × ${item.qty}</p>
             </div>
             <div class="cart-item-actions">
@@ -391,18 +465,24 @@ document.addEventListener("DOMContentLoaded", () => {
     if (!p || !modalBody || !productModal || !modalBackdrop) return;
     activeModalProduct = p;
     modalQty = 1;
+    const photos = resolveImages(p);
     modalBody.innerHTML = `
-      <div class="modal-media">
-        <img src="${resolveImage(p)}" alt="${p.name}" onerror="this.onerror=null;this.src=CAT_IMG[p.category]||PLACEHOLDER">
+      <div class="modal-gallery">
+        <div class="modal-media">
+          <img data-modal-main-image src="${escapeHtml(photos[0])}" alt="${escapeHtml(p.name)}" onerror="this.onerror=null;this.src=CAT_IMG[p.category]||PLACEHOLDER">
+        </div>
+        ${photos.length > 1 ? `<div class="modal-thumbnails" aria-label="More product photos">${photos.map((url, index) => `
+          <button type="button" class="modal-thumbnail${index === 0 ? ' active' : ''}" data-photo-index="${index}" aria-label="Show photo ${index + 1}" aria-pressed="${index === 0}">
+            <img src="${escapeHtml(url)}" alt="${escapeHtml(p.name)} photo ${index + 1}" loading="lazy">
+          </button>`).join('')}</div>` : ""}
       </div>
       <div class="modal-info">
-        <span class="product-card-category">${p.category}</span>
-        <h2>${p.name}</h2>
+        <span class="product-card-category">${escapeHtml(p.category)}</span>
+        <h2>${escapeHtml(p.name)}</h2>
         <div class="modal-price">${formatNaira(p.price)}</div>
-        <p class="modal-desc">${p.description || "Please contact us for full specifications and the best price for this item."}</p>
+        <p class="modal-desc">${escapeHtml(p.description || "Please contact us for full specifications and the best price for this item.")}</p>
         <div class="modal-meta">
-          <div><span>Product code</span><strong>${p.id}</strong></div>
-          <div><span>Availability</span><strong>In stock — confirm by phone</strong></div>
+          <div><span>Product code</span><strong>${escapeHtml(p.id)}</strong></div>
           <div><span>Delivery</span><strong>Nationwide (Nigeria)</strong></div>
         </div>
         <div class="qty-row">
@@ -426,6 +506,19 @@ document.addEventListener("DOMContentLoaded", () => {
     modalBackdrop.classList.add("visible");
     document.body.classList.add("no-scroll");
 
+    const mainImage = modalBody.querySelector('[data-modal-main-image]');
+    modalBody.querySelectorAll('[data-photo-index]').forEach((button) => {
+      button.addEventListener('click', () => {
+        const index = Number(button.getAttribute('data-photo-index'));
+        if (!Number.isInteger(index) || !photos[index]) return;
+        mainImage.src = photos[index];
+        modalBody.querySelectorAll('[data-photo-index]').forEach((thumbnail) => {
+          const active = thumbnail === button;
+          thumbnail.classList.toggle('active', active);
+          thumbnail.setAttribute('aria-pressed', String(active));
+        });
+      });
+    });
     const qtyValue = modalBody.querySelector(".qty-value");
     modalBody.querySelectorAll("[data-qty]").forEach((btn) => {
       btn.addEventListener("click", () => {
@@ -438,8 +531,8 @@ document.addEventListener("DOMContentLoaded", () => {
       toast("Added to cart — " + p.name);
     });
     const wa = modalBody.querySelector("#modalWhatsApp");
-    const msg = `Hello M-Tek Fire & Safety! I'm interested in: ${p.name} (${p.id})${p.price ? " at " + formatNaira(p.price) : ""} — quantity ${modalQty}. Please share availability and delivery options.`;
-    wa.href = `https://wa.me/${whatsappNumber}?text=${encodeURIComponent(msg)}`;
+    const msg = `Hello M-Tek Fire & Safety! I'm interested in: ${p.name} (${p.id})${p.price ? " at " + formatNaira(p.price) : ""} — quantity ${modalQty}. Please confirm this order and share delivery options.`;
+    wa.href = `https://wa.me/${whatsappNumber()}?text=${encodeURIComponent(msg)}`;
   }
 
   function closeModal() {
@@ -619,7 +712,7 @@ document.addEventListener("DOMContentLoaded", () => {
     });
     const total = cart.reduce((sum, i) => sum + (i.price || 0) * i.qty, 0);
     text += `\nSubtotal: ${formatNaira(total)}\n`;
-    text += "Note: prices are indicative; final confirmation follows our review.\n\n";
+    text += "Note: displayed prices are indicative; M-Tek will confirm the order after review.\n\n";
     text += "CUSTOMER DETAILS:\n";
     text += `Name: ${customerNameInput.value.trim()}\n`;
     text += `Phone: ${customerPhoneInput.value.trim()}\n`;
@@ -655,7 +748,7 @@ document.addEventListener("DOMContentLoaded", () => {
   if (checkoutWhatsAppBtn) {
     checkoutWhatsAppBtn.addEventListener("click", () => {
       if (!validateCustomerForm()) return;
-      const url = `https://wa.me/${whatsappNumber}?text=${encodeURIComponent(buildOrderSummary())}`;
+      const url = `https://wa.me/${whatsappNumber()}?text=${encodeURIComponent(buildOrderSummary())}`;
       window.open(url, "_blank");
     });
   }
@@ -665,7 +758,7 @@ document.addEventListener("DOMContentLoaded", () => {
       if (!validateCustomerForm()) return;
       const subject = encodeURIComponent("New Order – M-Tek Online Shop");
       const body = encodeURIComponent(buildOrderSummary());
-      window.location.href = `mailto:${orderEmail}?subject=${subject}&body=${body}`;
+      window.location.href = `mailto:${orderEmail()}?subject=${subject}&body=${body}`;
     });
   }
 
@@ -687,11 +780,17 @@ document.addEventListener("DOMContentLoaded", () => {
   /* ---------------------------------------------------------------
      14. Initial render
   --------------------------------------------------------------- */
-  renderCategoryChips();
-  renderTopPicks();
   renderProducts();
   renderCart();
   if (sortSelect) sortSelect.value = sortMode;
+  refreshCatalogue();
+
+  // Refresh public prices periodically while the shop is open. Exact stock is
+  // deliberately not requested or displayed on the public site.
+  window.setInterval(() => {
+    if (!document.hidden) refreshCatalogue(true);
+  }, 60000);
+  window.addEventListener("focus", () => refreshCatalogue(true));
 
   // Scroll to catalog when deep-linked with a category
   if (urlParams.get("category") && document.getElementById("catalog")) {

@@ -145,10 +145,11 @@ document.addEventListener("DOMContentLoaded", () => {
   /* ---------------------------------------------------------------
      7. Gallery filters + lightbox
   --------------------------------------------------------------- */
-  const galleryItems = Array.from(document.querySelectorAll("[data-gallery-item]"));
+  const galleryItems = () => Array.from(document.querySelectorAll("[data-gallery-item]"));
+  const galleryGrid = document.querySelector(".gallery-grid");
   const galleryFilters = document.querySelector("[data-gallery-filters]");
 
-  if (galleryItems.length) {
+  if (galleryItems().length || galleryFilters) {
     if (galleryFilters) {
       galleryFilters.addEventListener("click", (e) => {
         const btn = e.target.closest("[data-filter]");
@@ -158,7 +159,7 @@ document.addEventListener("DOMContentLoaded", () => {
           .forEach((b) => b.classList.remove("chip-active"));
         btn.classList.add("chip-active");
         const filter = btn.getAttribute("data-filter");
-        galleryItems.forEach((item) => {
+        galleryItems().forEach((item) => {
           const cats = (item.getAttribute("data-categories") || "").split(" ");
           item.classList.toggle("hidden", !(filter === "all" || cats.includes(filter)));
         });
@@ -172,7 +173,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const lightboxCap = lightbox ? lightbox.querySelector(".lightbox-cap") : null;
     let currentIndex = 0;
 
-    const visibleItems = () => galleryItems.filter((i) => !i.classList.contains("hidden"));
+    const visibleItems = () => galleryItems().filter((i) => !i.classList.contains("hidden"));
     const openLightbox = (index) => {
       if (!lightbox) return;
       const items = visibleItems();
@@ -193,12 +194,16 @@ document.addEventListener("DOMContentLoaded", () => {
     };
     const navLightbox = (dir) => {
       const items = visibleItems();
+      if (!items.length) return;
       currentIndex = (currentIndex + dir + items.length) % items.length;
       openLightbox(currentIndex);
     };
 
-    galleryItems.forEach((item, idx) => {
-      item.addEventListener("click", () => openLightbox(idx));
+    if (galleryGrid) galleryGrid.addEventListener("click", (event) => {
+      const item = event.target.closest("[data-gallery-item]");
+      if (!item) return;
+      const index = visibleItems().indexOf(item);
+      if (index >= 0) openLightbox(index);
     });
     const lbClose = document.querySelector(".lightbox-close");
     if (lbClose) lbClose.addEventListener("click", closeLightbox);
@@ -220,26 +225,24 @@ document.addEventListener("DOMContentLoaded", () => {
   /* ---------------------------------------------------------------
      8. FAQ accordion
   --------------------------------------------------------------- */
-  const faqItems = document.querySelectorAll(".faq-item");
-  if (faqItems.length) {
-    faqItems.forEach((item) => {
-      const q = item.querySelector(".faq-q");
-      const a = item.querySelector(".faq-a");
-      if (!q || !a) return;
-      q.addEventListener("click", () => {
-        const isOpen = item.classList.contains("open");
-        faqItems.forEach((other) => {
-          other.classList.remove("open");
-          const otherA = other.querySelector(".faq-a");
-          if (otherA) otherA.style.maxHeight = null;
-        });
-        if (!isOpen) {
-          item.classList.add("open");
-          a.style.maxHeight = a.scrollHeight + "px";
-        }
-      });
+  const faqHost = document.querySelector("[data-site-faqs]");
+  if (faqHost) faqHost.addEventListener("click", (event) => {
+    const question = event.target.closest(".faq-q");
+    if (!question) return;
+    const item = question.closest(".faq-item");
+    const answer = item?.querySelector(".faq-a");
+    if (!item || !answer) return;
+    const wasOpen = item.classList.contains("open");
+    faqHost.querySelectorAll(".faq-item").forEach((other) => {
+      other.classList.remove("open");
+      const otherAnswer = other.querySelector(".faq-a");
+      if (otherAnswer) otherAnswer.style.maxHeight = null;
     });
-  }
+    if (!wasOpen) {
+      item.classList.add("open");
+      answer.style.maxHeight = `${answer.scrollHeight}px`;
+    }
+  });
 
   /* ---------------------------------------------------------------
      9. Footer year

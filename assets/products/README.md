@@ -1,52 +1,28 @@
 # Product Photography Guide
 
-This guide explains how product images are stored, assigned, and checked for the M-Tek Fire & Safety Ltd website.
+This guide covers the local product images used as storefront fallbacks and reference material. The live product list and selling prices are managed in the M-Tek company app, not in this directory.
 
-## Catalogue snapshot
+## Live catalogue source
 
-The active product data lives in the repository-root `products.js` file. It currently contains **358 products**:
+The app stores products in its Supabase-backed product collection. The public Shop reads a restricted feed from `/api/catalog`; public product data includes the selling price and does not expose cost prices, quantities on hand, or reorder levels. The website uses a product image URL saved by the app when available, then falls back to a suitable local image in `assets/products/`.
 
-| Category | Products |
-| --- | ---: |
-| Fire | 145 |
-| Safety | 64 |
-| Security | 11 |
-| Solar | 26 |
-| Home Automation, Alarm & Surveillance | 112 |
+`products.js` and the CSV files in `assets/` are legacy/reference files. The live website does not load `products.js` for prices or catalogue updates. Make product, price, and inventory changes in the app so the app and website share one source of truth.
 
-This folder contains **43 product-photo files**. The M-Tek-branded extinguisher photo used by the Products and Gallery pages is stored separately in `assets/img/company/` because it documents M-Tek's own equipment.
+## Product image workflow
 
-## Add or replace a product photo
+- Upload product images through the app when supported; the app stores its public image URL with that product.
+- Use clear, descriptive names for local fallback images in `assets/products/`. JPG and WebP are preferred. For web performance, aim for a longest dimension of about 800–1200 pixels and a file size below 300 KB where practical.
+- Photos that represent M-Tek staff, events, training, installations, or branded equipment belong in `assets/img/company/` and must be company-supplied. Do not label generic stock imagery as M-Tek activity.
+- If a live product has no uploaded image, `shop.js` applies a category- or keyword-based local fallback. The app's uploaded image takes precedence.
 
-1. Add the image to `assets/products/` using a clear, descriptive filename. JPG and WebP are preferred. For web performance, aim for a longest dimension of about 800–1200 pixels and a file size below 300 KB where practical.
-2. In the product's object in `products.js`, set its `image` value to the relative path:
+The M-Tek-branded extinguisher image used on the Products and Gallery pages is stored separately in `assets/img/company/` because it documents M-Tek's own equipment.
 
-   ```js
-   image: "assets/products/DCP 6kg Bajik I.jpg"
-   ```
+## Legacy image audit
 
-   Paths with spaces and parentheses are supported. Use forward slashes and preserve the filename's spelling and capitalization.
-3. If a product has no explicit image, `shop.js` selects a category- or keyword-based fallback. An explicit `image` path takes precedence. The aliases `img`, `photo`, and `imageUrl` are also accepted, but `image` is the preferred field.
-4. Preview the product page directly at `/shop.html` while the shop remains hidden from site navigation.
-
-Product-category CSV files are stored in `assets/` as source/reference material. They are not loaded by the website; `products.js` is the live catalogue.
-
-## Check image assignments
-
-Run the audit helper from the repository root:
+Run the existing image helper from the repository root:
 
 ```sh
 node tools/update-image-paths.js
 ```
 
-The helper reports catalogue counts, image files, missing paths, and products that use generic fallback images. It can also assign images when a filename exactly matches a product name:
-
-```sh
-node tools/update-image-paths.js --apply
-```
-
-Review the resulting changes to `products.js` before keeping any automatic matches. Fuzzy or approximate filenames should be assigned manually.
-
-## Keep product photos distinct from company photos
-
-Product-only images belong in `assets/products/`. Photos of M-Tek staff, training, events, installations, or M-Tek-branded equipment belong in `assets/img/company/`. Use only company-supplied photos to represent M-Tek's people or work; do not label generic stock imagery as company activity.
+This helper audits the legacy `products.js` snapshot and local image assignments; it does **not** audit the live Supabase product feed. Its `--apply` option edits only that legacy snapshot and will not update the app or live website catalogue. Review any such edits before keeping them.
