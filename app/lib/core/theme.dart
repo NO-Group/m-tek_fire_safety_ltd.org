@@ -104,6 +104,12 @@ abstract final class MtekTheme {
       brightness: Brightness.dark,
       colorScheme: scheme,
       scaffoldBackgroundColor: Mtek.navy950,
+      // DropdownButtonFormField still uses ThemeData.canvasColor for its
+      // popup surface. Without this dark-mode override it inherits the light
+      // theme's white canvas while dropdown text is white.
+      canvasColor: Mtek.navy800,
+      focusColor: Mtek.navy600,
+      hoverColor: Mtek.navy700,
       textTheme: mtekLightTheme().textTheme.apply(
         bodyColor: const Color(0xFFF8FAFC),
         displayColor: Colors.white,
@@ -240,6 +246,16 @@ ThemeData mtekLightTheme() {
     useMaterial3: true,
     colorScheme: scheme,
     scaffoldBackgroundColor: Mtek.gray50,
+    canvasColor: Colors.white,
+    focusColor: Mtek.brandTint,
+    hoverColor: Mtek.gray100,
+    dropdownMenuTheme: const DropdownMenuThemeData(
+      textStyle: TextStyle(color: Mtek.gray900),
+      menuStyle: MenuStyle(
+        backgroundColor: WidgetStatePropertyAll(Colors.white),
+        surfaceTintColor: WidgetStatePropertyAll(Colors.transparent),
+      ),
+    ),
     fontFamily: Mtek.fontFamily,
     splashFactory: InkRipple.splashFactory,
     appBarTheme: const AppBarTheme(
