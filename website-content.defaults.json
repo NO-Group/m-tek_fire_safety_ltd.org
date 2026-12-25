@@ -1,7 +1,7 @@
 {
   "settings": {
     "businessName": "M-TEK FIRE & SAFETY LTD",
-    "tagline": "Fire Safety · Security · Solar",
+    "tagline": "Fire • Safety • Security • Solar",
     "mainPhone": "08033498452",
     "branchPhone": "08170577595",
     "whatsappNumber": "2348033498452",
@@ -15,36 +15,36 @@
     "mainPhoneDisplay": "0803 349 8452",
     "branchPhoneDisplay": "0817 057 7595",
     "announcement": "",
-    "siteTitle": "M-Tek Fire & Safety Ltd | Fire Safety, Security & Solar Equipment in Kaduna",
-    "seoDescription": "M-Tek Fire & Safety Ltd is a certified fire safety, security and solar equipment supplier in Kaduna, Nigeria."
+    "siteTitle": "M-Tek Fire & Safety Ltd | Fire • Safety, Security, Solar & Home Automation in Kaduna",
+    "seoDescription": "M-Tek Fire & Safety Ltd provides certified fire protection, home automation, security and solar systems in Kaduna, with HSE training and safety services across Nigeria."
   },
   "pages": {
     "homeHeroEyebrow": "Kaduna, Nigeria · Since 2012",
-    "homeHeroTitle": "Certified fire safety, security & solar solutions for homes and businesses.",
-    "homeHeroDescription": "M-Tek Fire & Safety Ltd is a certified supplier and service provider of fire safety, security and solar equipment — delivering professional, standard-compliant solutions across Nigeria.",
+    "homeHeroTitle": "Fire • Safety, Home Automation & HSE Training for homes and businesses.",
+    "homeHeroDescription": "M-Tek Fire & Safety Ltd supplies and installs certified fire protection, smart home automation, security and solar systems, with practical HSE training and risk assessment for organisations across Nigeria.",
     "homeHeroImage": "assets/img/company/mtek-branded-extinguisher.jpg",
     "homeHeroImageAlt": "M-Tek Fire & Safety Ltd branded fire extinguisher on the company premises",
     "homeAboutTitle": "Protecting lives and property since 2012",
-    "homeAboutDescription": "Incorporated on 5th December 2012 (RC: 1082534), M-Tek Fire & Safety Ltd provides fire safety, security and solar products and services across Nigeria.",
+    "homeAboutDescription": "Incorporated on 5th December 2012 (RC: 1082534), M-Tek Fire & Safety Ltd provides fire protection, home automation, security, solar and HSE services across Nigeria.",
     "aboutHeroTitle": "Building a safer Nigeria, one facility at a time",
-    "aboutHeroDescription": "Certified supplier and service provider of fire safety, security and solar solutions — headquartered in Kaduna and serving organisations nationwide since 2012.",
-    "servicesHeroTitle": "End-to-end safety services",
-    "servicesHeroDescription": "From certified supply and professional installation to refilling, training and consultancy — M-Tek Fire & Safety Ltd manages the full lifecycle of your safety equipment.",
-    "servicesSectionTitle": "Six service lines, one accountable partner",
+    "aboutHeroDescription": "A Kaduna-based supplier and service provider of fire protection, home automation, security, solar and HSE solutions, serving organisations nationwide since 2012.",
+    "servicesHeroTitle": "Fire • Safety, Home Automation & HSE Services",
+    "servicesHeroDescription": "From certified equipment supply and smart home installation to maintenance, HSE training and risk assessment, M-Tek Fire & Safety Ltd supports safer homes, workplaces and facilities.",
+    "servicesSectionTitle": "Seven service lines, one accountable partner",
     "galleryHeroTitle": "Gallery of equipment & installations",
-    "galleryHeroDescription": "Real photos from our product range — fire equipment, safety gear, security systems, solar solutions and on-site installations.",
+    "galleryHeroDescription": "Project photos across fire protection, personal safety, smart home automation, security, solar and on-site installations.",
     "contactHeroTitle": "Let’s talk about your safety needs",
     "contactHeroDescription": "Call, WhatsApp, email or send a message — our team in Kaduna responds quickly with quotes, advice and support.",
     "contactMainOfficeTitle": "Head Office — Kaduna",
     "contactBranchOfficeTitle": "Branch Office — Kaduna",
     "productsHeroTitle": "Products engineered for protection",
-    "productsHeroDescription": "Explore our live catalogue across fire safety, personal protection, security, solar power and alarm systems. Contact our team for availability, pricing and recommendations."
+    "productsHeroDescription": "Explore our live catalogue across fire protection, personal safety, security, home automation, solar power and alarm systems. Contact our team for availability, pricing and recommendations."
   },
   "services": [
     {
       "id": "service-sales",
       "title": "Sales & Supply",
-      "description": "Certified fire safety, security and solar products supplied nationwide — from single extinguishers to complete facility fit-outs.",
+      "description": "Certified fire protection, personal safety, security, home automation and solar products supplied nationwide, from single items to complete facility fit-outs.",
       "category": "Supply",
       "image": "",
       "imageAlt": "",
@@ -54,7 +54,7 @@
     {
       "id": "service-installation",
       "title": "Installation",
-      "description": "Professional installation of extinguishers, alarm systems, hydrants, CCTV, access control and solar power systems, set up correctly and compliantly.",
+      "description": "Professional installation of fire protection equipment, alarms, hydrants, CCTV, access control, smart home devices and solar power systems.",
       "category": "Installation",
       "image": "",
       "imageAlt": "",
@@ -73,8 +73,8 @@
     },
     {
       "id": "service-training",
-      "title": "Training",
-      "description": "Practical fire warden and extinguisher handling training, evacuation drills and emergency preparedness programmes for your team.",
+      "title": "HSE Training",
+      "description": "Practical health, safety and environment training for teams, including fire prevention and response, extinguisher use, evacuation drills and workplace emergency preparedness.",
       "category": "Training",
       "image": "",
       "imageAlt": "",
@@ -83,8 +83,8 @@
     },
     {
       "id": "service-consultancy",
-      "title": "Consultancy & Risk Assessment",
-      "description": "Fire risk assessments, safety audits, emergency planning and regulatory compliance advice tailored to your facility.",
+      "title": "HSE Consultancy & Risk Assessment",
+      "description": "Workplace HSE reviews, fire risk assessments, safety audits, emergency planning and practical compliance guidance tailored to your facility.",
       "category": "Consultancy",
       "image": "",
       "imageAlt": "",
@@ -100,6 +100,16 @@
       "imageAlt": "",
       "active": true,
       "sort": 5
+    },
+    {
+      "id": "service-home-automation",
+      "title": "Home Automation & Smart Security",
+      "description": "Smart cameras, intrusion alarms, access control and connected security systems designed to make homes and small businesses safer and easier to manage.",
+      "category": "Home Automation",
+      "image": "",
+      "imageAlt": "",
+      "active": true,
+      "sort": 6
     }
   ],
   "gallery": [

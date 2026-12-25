@@ -207,14 +207,6 @@ document.addEventListener("DOMContentLoaded", () => {
     el._t = setTimeout(() => el.classList.remove("show"), 2600);
   }
 
-  function categoryCounts() {
-    const counts = { All: products.length };
-    products.forEach((p) => {
-      counts[p.category] = (counts[p.category] || 0) + 1;
-    });
-    return counts;
-  }
-
   function getFilteredProducts() {
     let list = products.filter((p) => {
       const matchCategory = currentCategory === "All" || p.category === currentCategory;
@@ -273,7 +265,6 @@ document.addEventListener("DOMContentLoaded", () => {
   --------------------------------------------------------------- */
   function renderCategoryChips() {
     if (!categoryFilters) return;
-    const counts = categoryCounts();
     const cats = [
       ["All", "All"],
       ["Fire", "Fire"],
@@ -286,7 +277,7 @@ document.addEventListener("DOMContentLoaded", () => {
       .map(
         ([value, label]) => `
         <button type="button" class="chip ${currentCategory === value ? "chip-active" : ""}" data-category="${value}">
-          ${label}<span class="chip-count">${counts[value] || 0}</span>
+          ${label}
         </button>`
       )
       .join("");
@@ -307,9 +298,9 @@ document.addEventListener("DOMContentLoaded", () => {
 
     const list = getFilteredProducts();
     if (resultsCount) {
-      resultsCount.textContent = `${list.length} product${list.length === 1 ? "" : "s"}${
-        currentCategory !== "All" ? " in " + currentCategory : ""
-      }`;
+      resultsCount.textContent = currentCategory === "All"
+        ? "Browse products across our multi-category range."
+        : `Browse products in the ${currentCategory} category.`;
     }
 
     if (!list.length) {
@@ -362,8 +353,6 @@ document.addEventListener("DOMContentLoaded", () => {
       products = latest;
       catalogueState = "ready";
       hasLoadedCatalog = true;
-      window.MTEK_CATALOG_API.updateSummaries(products);
-
       const currentById = new Map(products.map((product) => [String(product.id), product]));
       const previousCart = cart;
       cart = previousCart.flatMap((item) => {

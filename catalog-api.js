@@ -52,28 +52,5 @@
     return inFlight;
   }
 
-  function updateSummaries(products) {
-    const counts = new Map();
-    for (const product of products) {
-      counts.set(product.category, (counts.get(product.category) || 0) + 1);
-    }
-
-    document.querySelectorAll("[data-catalog-total]").forEach((element) => {
-      element.textContent = products.length.toLocaleString("en-NG");
-    });
-    document.querySelectorAll("[data-catalog-category]").forEach((element) => {
-      element.textContent = String(counts.get(element.getAttribute("data-catalog-category")) || 0);
-    });
-  }
-
-  window.MTEK_CATALOG_API = { load, updateSummaries };
-
-  document.addEventListener("DOMContentLoaded", () => {
-    if (!document.querySelector("[data-catalog-total], [data-catalog-category]")) return;
-    load().then(updateSummaries).catch(() => {
-      document.querySelectorAll("[data-catalog-total], [data-catalog-category]").forEach((element) => {
-        element.textContent = "—";
-      });
-    });
-  });
+  window.MTEK_CATALOG_API = { load };
 })();
