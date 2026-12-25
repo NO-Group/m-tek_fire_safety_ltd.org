@@ -38,7 +38,7 @@ jobs:
   android:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Build APK & publish to rolling release
         run: bash ci/build-android.sh
         env:
@@ -47,14 +47,14 @@ jobs:
           MFSL_SIGNING_PASSWORD: ${{ secrets.MFSL_SIGNING_PASSWORD }}
       - name: Attach APK to this run (Artifacts box)
         continue-on-error: true # rolling Release asset above remains authoritative if quota is full
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: MFSL-Office-Android-APK
           path: app/build/app/outputs/flutter-apk/app-release.apk
           if-no-files-found: error
       - name: Attach Android failure diagnostics
         if: failure()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: MFSL-Android-Build-Diagnostics
           path: |
@@ -66,7 +66,7 @@ jobs:
   windows:
     runs-on: windows-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Build EXE/MSIX & publish to rolling release
         run: ./ci/build-windows.ps1
         shell: pwsh
@@ -76,7 +76,7 @@ jobs:
           MFSL_SIGNING_PASSWORD: ${{ secrets.MFSL_SIGNING_PASSWORD }}
       - name: Attach Windows installer + portable zip to this run (Artifacts box)
         continue-on-error: true # rolling Release assets above remain authoritative if quota is full
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: MFSL-Office-Windows
           path: |
